@@ -1,0 +1,91 @@
+{
+  "sight": {
+    "baseline_mm": 123.3,
+    "field_half_deg": 1.51,
+    "field_full_deg": 3.02,
+    "polaris_offset_fraction": 0.43,
+    "max_sub_1px": [
+      {
+        "err_deg": 0.5,
+        "24mm_apsc_s": 255,
+        "50mm_apsc_s": 123,
+        "85mm_apsc_s": 72,
+        "135mm_apsc_s": 45,
+        "200mm_apsc_s": 31
+      },
+      {
+        "err_deg": 0.3,
+        "24mm_apsc_s": 426,
+        "50mm_apsc_s": 204,
+        "85mm_apsc_s": 120,
+        "135mm_apsc_s": 76,
+        "200mm_apsc_s": 51
+      },
+      {
+        "err_deg": 0.2,
+        "24mm_apsc_s": 638,
+        "50mm_apsc_s": 306,
+        "85mm_apsc_s": 180,
+        "135mm_apsc_s": 113,
+        "200mm_apsc_s": 77
+      }
+    ]
+  },
+  "interference_sight": [],
+  "interference_ballhead": {
+    "lat20": [],
+    "lat40": [],
+    "lat60": []
+  },
+  "parts": [
+    {
+      "id": "M01L",
+      "name": "Housing (Lite: + sight bracket taps)",
+      "kind": "machined",
+      "material": "6061-T6",
+      "volume_cm3": 150.62
+    },
+    {
+      "id": "L01",
+      "name": "Sight bracket",
+      "kind": "machined",
+      "material": "6061-T6",
+      "volume_cm3": 11.01
+    },
+    {
+      "id": "L02",
+      "name": "Sight tube 8x0.5 brass",
+      "kind": "bought",
+      "material": "brass",
+      "volume_cm3": 1.41
+    },
+    {
+      "id": "L03",
+      "name": "Rear pinhole cap",
+      "kind": "machined",
+      "material": "Delrin (black)",
+      "volume_cm3": 0.74
+    },
+    {
+      "id": "L04",
+      "name": "Front crosshair cap",
+      "kind": "machined",
+      "material": "Delrin (black)",
+      "volume_cm3": 0.6
+    },
+    {
+      "id": "L05",
+      "name": "Crosshair, 0.25 mm line",
+      "kind": "bought",
+      "material": "nylon line",
+      "volume_cm3": 0.0
+    },
+    {
+      "id": "L06",
+      "name": "M3 nylon-tip set screw",
+      "kind": "bought",
+      "material": "",
+      "volume_cm3": 0.03
+    }
+  ]
+}

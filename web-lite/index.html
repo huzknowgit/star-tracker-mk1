@@ -1,0 +1,755 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tracker Mk1 Lite Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: full-bleed WebGL night scene; chapter panel left, sight view + readouts right, transport bar bottom.
+   Single deliberate night-vision look (red on sky-black); brass accent for the straw sight. */
+:root{
+  --sky:#06080d; --panel:rgba(12,15,21,.86); --panel-solid:#0c0f15; --line:#262d38;
+  --fg:#e8e3da; --muted:#8e959f; --red:#ff5547; --red-dim:#5b201b; --amber:#f0b35a; --brass:#d8b25a; --good:#7fd6a3;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{background:var(--sky);color:var(--fg);font:14px/1.55 var(--f-body);overflow:hidden}
+#app{position:fixed;inset:0}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;white-space:nowrap;font:500 12px/1 var(--f-mono);color:var(--fg);will-change:transform}
+.lbl i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(255,85,71,.22);vertical-align:middle;margin-right:7px}
+.lbl span{background:rgba(8,10,14,.72);padding:4px 7px;border-radius:4px;border:1px solid rgba(255,255,255,.07)}
+.lbl.sky span{color:var(--amber)} .lbl.sky i{background:var(--amber);box-shadow:0 0 0 3px rgba(240,179,90,.2)}
+.lbl.card{font:600 11px/1 var(--f-mono);letter-spacing:.14em;color:var(--muted)}
+.lbl.card span{background:none;border:0} .lbl.card i{display:none}
+
+.ui{position:absolute;inset:0;pointer-events:none;display:grid;
+  grid-template-columns:minmax(0,360px) 1fr auto;grid-template-rows:1fr auto;gap:16px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:calc(env(safe-area-inset-top,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 16px)}
+.ui > *{pointer-events:auto}
+.card-ui{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+
+#panel{grid-column:1;grid-row:1 / span 2;align-self:start;max-height:100%;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.ph{padding:18px 20px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.eyebrow{font:500 11px/1.2 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--red)}
+h1{margin:0;font:800 34px/1 var(--f-display);font-stretch:78%;letter-spacing:-.01em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--brass)}
+.sub{color:var(--muted);font-size:13px;margin:0}
+#chapters{list-style:none;margin:0;padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;border-bottom:1px solid var(--line)}
+#chapters li:last-child:nth-child(odd){grid-column:1 / -1}
+#chapters button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;gap:8px;align-items:baseline;padding:7px 9px;border-radius:6px;color:var(--muted);font:500 12.5px/1.25 var(--f-body)}
+#chapters button b{font:500 11px/1 var(--f-mono);color:var(--red-dim);min-width:1.4em}
+#chapters button:hover{color:var(--fg);background:rgba(255,255,255,.04)}
+#chapters button[aria-current="true"]{color:var(--fg);background:rgba(255,85,71,.12)}
+#chapters button[aria-current="true"] b{color:var(--red)}
+#chapters button:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.body{padding:16px 20px 18px;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:12px}
+.body h2{margin:0;font:700 22px/1.1 var(--f-display);font-stretch:85%;text-wrap:balance}
+.body p{margin:0;max-width:60ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.facts div{background:var(--panel-solid);padding:9px 11px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.facts dt{font:500 10.5px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.facts dd{margin:0;font:600 17px/1.2 var(--f-display);font-stretch:88%;font-variant-numeric:tabular-nums}
+.try{font-size:13px;color:var(--muted);border-left:2px solid var(--red);padding-left:10px}
+.try b{color:var(--fg);font-weight:600}
+ol.steps{margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+ol.steps li::marker{color:var(--red);font:600 12px var(--f-mono)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:7px}
+table{border-collapse:collapse;width:100%;font:400 12.5px/1.3 var(--f-mono);font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--panel-solid)}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--good)} td.meh{color:var(--amber)} td.bad{color:var(--red)}
+.nav{display:flex;gap:8px;margin-top:2px;flex-wrap:wrap}
+
+button.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:34px;padding:0 13px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--fg);font:500 13px/1 var(--f-body)}
+button.btn:hover{border-color:#3a4351;background:rgba(255,255,255,.06)}
+button.btn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button.btn.primary{background:var(--red);border-color:var(--red);color:#170504;font-weight:600}
+button.btn.primary:hover{background:#ff6f62}
+button.btn:not(.primary)[aria-pressed="true"]{border-color:var(--red);color:var(--red)}
+
+#hud{grid-column:3;grid-row:1;align-self:start;justify-self:end;width:280px;padding:12px 14px;display:flex;flex-direction:column;gap:9px;max-height:100%;overflow-y:auto}
+#hud h3{margin:0;font:500 10.5px/1 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.errrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#err{font:600 26px/1 var(--f-display);font-stretch:85%;font-variant-numeric:tabular-nums}
+#err.bad{color:var(--red)} #err.meh{color:var(--amber)} #err.ok{color:var(--good)}
+#grade{font:500 11px/1.2 var(--f-mono);color:var(--muted);text-align:right}
+#status{font:500 12px/1.4 var(--f-mono);color:var(--amber);min-height:1.4em}
+#sightWrap{display:flex;flex-direction:column;gap:6px;align-items:center}
+#sight{width:220px;height:220px;border-radius:50%;cursor:grab;touch-action:none;display:block;outline:none}
+#sight:active{cursor:grabbing}
+#sight:focus-visible{box-shadow:0 0 0 2px var(--red)}
+.cap{font:400 11px/1.35 var(--f-mono);color:var(--muted);text-align:center}
+#pad{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(2,30px);gap:4px;justify-content:center}
+#pad button.btn{height:30px;padding:0;font:600 13px/1 var(--f-mono)}
+#pad .up{grid-column:2;grid-row:1} #pad .lf{grid-column:1;grid-row:2} #pad .dn{grid-column:2;grid-row:2} #pad .rt{grid-column:3;grid-row:2}
+.toggles{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.toggles button.btn{height:28px;font-size:12px;padding:0 9px}
+.ro{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:400 12px/1.35 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro dt{color:var(--muted)} .ro dd{margin:0;text-align:right}
+
+#bar{grid-column:2 / span 2;grid-row:2;justify-self:end;align-self:end;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 12px;max-width:100%}
+.ctl{display:flex;align-items:center;gap:8px;font:500 12px/1 var(--f-mono);color:var(--muted)}
+.ctl output{color:var(--fg);min-width:4.6em;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--red);width:120px}
+select{background:var(--panel-solid);color:var(--fg);border:1px solid var(--line);border-radius:6px;height:30px;padding:0 6px;font:500 12px var(--f-mono)}
+select:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;font:500 13px var(--f-mono);color:var(--muted);letter-spacing:.06em}
+
+@media (max-width: 820px){
+  .ui{grid-template-columns:1fr;grid-template-rows:auto 1fr auto auto;gap:10px}
+  #hud{grid-column:1;grid-row:1;justify-self:stretch;width:auto;padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 12px}
+  #hud .ro,#hud h3,#pad,.toggles,#sightCap{display:none!important}
+  #hud .errrow{grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start;gap:2px}
+  #status{grid-column:1;grid-row:2}
+  #sightWrap{grid-column:2;grid-row:1 / span 2}
+  #sight{width:116px;height:116px}
+  #panel{grid-column:1;grid-row:3;max-height:36vh;align-self:end}
+  .ph{display:none}
+  #chapters{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #chapters li:last-child:nth-child(odd){grid-column:auto}
+  #chapters button span{display:none}
+  #chapters button{justify-content:center}
+  #bar{grid-column:1;grid-row:4;justify-self:stretch;gap:8px 10px}
+  input[type=range]{width:90px}
+  #err{font-size:20px}
+}
+</style>
+
+<div id="app">
+  <canvas id="gl" tabindex="0" aria-label="3D model of Tracker Mk1 Lite on a ball head with its straw polar sight. Drag to orbit, scroll or pinch to zoom."></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="loading">Loading the CAD model…</div>
+  <div class="ui">
+    <section id="panel" class="card-ui" aria-label="How it works">
+      <div class="ph">
+        <span class="eyebrow">Mk1 drive · ball head · straw sight</span>
+        <h1>Tracker Mk1 <em>Lite</em></h1>
+        <p class="sub">Only the rotating part. Drag to orbit, scroll to zoom.</p>
+      </div>
+      <ol id="chapters"></ol>
+      <div class="body" id="chapterBody"></div>
+    </section>
+
+    <aside id="hud" class="card-ui" aria-live="polite">
+      <h3>Polar alignment error</h3>
+      <div class="errrow"><div id="err" class="bad">0′</div><div id="grade"></div></div>
+      <div id="status"></div>
+      <div id="sightWrap">
+        <canvas id="sight" width="440" height="440" tabindex="0" aria-label="View through the sight tube. Drag, or use the arrow keys, to move the ball head."></canvas>
+        <div class="cap" id="sightCap">View through the straw · 3.0° · upright</div>
+        <div id="pad" aria-label="Nudge the ball head">
+          <button class="btn up" data-d="alt+" aria-label="Raise">▲</button>
+          <button class="btn lf" data-d="az+" aria-label="Turn west (left)">◀</button>
+          <button class="btn dn" data-d="alt-" aria-label="Lower">▼</button>
+          <button class="btn rt" data-d="az-" aria-label="Turn east (right)">▶</button>
+        </div>
+        <div class="toggles">
+          <button class="btn" id="tgApp" aria-pressed="true">App ring</button>
+          <button class="btn" id="tgPole" aria-pressed="false">True pole</button>
+          <button class="btn" id="tgFine" aria-pressed="false">Fine</button>
+        </div>
+      </div>
+      <dl class="ro">
+        <dt>Polaris (app)</dt><dd id="r_clock">–</dd>
+        <dt>Altitude</dt><dd id="r_alt">–</dd>
+        <dt>Azimuth</dt><dd id="r_az">–</dd>
+        <dt>RA output</dt><dd id="r_ra">–</dd>
+        <dt>Microsteps</dt><dd id="r_us">–</dd>
+      </dl>
+    </aside>
+
+    <div id="bar" class="card-ui">
+      <button class="btn primary" id="play" aria-pressed="true">Pause</button>
+      <label class="ctl" for="warp">Speed
+        <select id="warp">
+          <option value="1">real time</option>
+          <option value="60">60×</option>
+          <option value="600" selected>600×</option>
+          <option value="3600">3600×</option>
+        </select>
+      </label>
+      <label class="ctl" for="alt">Altitude <input type="range" id="alt" min="25" max="55" step="0.02" value="40"><output id="altOut">40.0°</output></label>
+      <label class="ctl" for="az">Azimuth <input type="range" id="az" min="-10" max="10" step="0.02" value="0"><output id="azOut">+0.0°</output></label>
+      <button class="btn" id="xray" aria-pressed="false">X-ray</button>
+      <button class="btn" id="skyBtn" aria-pressed="true">Sky</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+"use strict";
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const SIDEREAL = 2 * Math.PI / 86164.1;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+const FOCALS = [24, 50, 85, 135, 200];
+
+// ------------------------------------------------------------------ chapters
+const CH = [
+  { id: "overview", n: 1, name: "Just the rotating part",
+    h: "Tracker Mk1, minus the wedge",
+    p: ["Lite keeps the Mk1 drive box and drops the motorized wedge. The box screws straight onto the ball head you already own, and an 8 mm brass tube on its side is the polar finder.",
+        "You aim it by hand: loosen the ball head, put Polaris in the right spot in the tube, lock it. Nothing else to buy, wire or program."],
+    facts: [["Parts you buy", "≈ $33–53"], ["Was, with auto wedge", "$115–143"], ["Alignment", "≈ 0.2–0.3°"], ["Best with", "24–135 mm"]],
+    tryText: "<b>Try:</b> orbit around the rig. The brass tube on the west side is the whole polar finder." },
+  { id: "drive", n: 2, name: "Same drive",
+    h: "The same 100 : 1 worm drive",
+    p: ["Inside, nothing changes from Mk1: a pancake NEMA 17 turns a worm on a spring-loaded carriage, the worm turns a 100-tooth bronze wheel, and the wheel turns the camera at 14.86 microsteps per second.",
+        "The drive is already good enough for 200 mm. With a straw sight, alignment becomes the limit instead, so Lite shines at shorter focal lengths."],
+    facts: [["Gear ratio", "100 : 1"], ["Sidereal rate", "14.86 µstep/s"], ["RA resolution", "1.01″ / µstep"], ["Power", "USB-C 5 V"]],
+    tryText: "<b>Try:</b> X-ray is on. Watch the worm turn the wheel." },
+  { id: "sight", n: 3, name: "Straw sight",
+    h: "A straw, done properly",
+    p: ["The tube sits in a bracket whose bore is machined in the same setup as its mounting face, so it lands parallel to the RA axis without any adjustment. A set screw holds it.",
+        "Look through the 1.5 mm pinhole at the back. The pinhole keeps both the crosshair and the stars reasonably sharp. The front cap has two strands of 0.25 mm fishing line in slots. Light them from the side with a dim red headlamp so they show against the sky. There are no lenses, so the view is upright, the same way round as the naked eye."],
+    facts: [["Tube", "Ø8 × 0.5, 120 mm"], ["Pinhole → crosshair", "123 mm"], ["Field of view", "3.0°"], ["Polaris offset", "0.43 of radius"]],
+    tryText: "<b>Shop note:</b> bore the bracket and face its back in one setup. That is the whole collimation job." },
+  { id: "align", n: 4, name: "Align it",
+    h: "Align it yourself",
+    p: [],
+    steps: ["Set the tripod up roughly level and point the tube north.",
+            "Open any polar-alignment app and set it to the upright (naked-eye) view. It shows where Polaris sits around the pole, like a clock hand.",
+            "Loosen the ball head. Move until Polaris sits on the amber ring: about 0.43 of the way from the crosshair to the edge, at that clock position.",
+            "Lock the ball head and switch tracking on."],
+    tryText: "<b>Try:</b> drag inside the round sight view, use the arrow buttons, or your arrow keys. Under 20′ is good, under 10′ is excellent." },
+  { id: "expose", n: 5, name: "Track and shoot",
+    h: "How long can you expose?",
+    p: ["The sky turns about the true pole and the tracker turns about its own axis. Any difference between the two shows up as slow drift. The table uses your alignment from the last step to give the longest sub before stars trail by one pixel (24 MP sensors)."],
+    table: true,
+    note: "Polar drift only. From about 135 mm the worm's own periodic error takes over, so plan on 60–90 s subs at 200 mm until the worm is lapped in, whatever the table says.",
+    tryText: "<b>Try:</b> nudge the azimuth slider and watch the times change. Shorter lenses forgive a lot." },
+];
+
+// ------------------------------------------------------------------ three setup
+const canvas = $("gl");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.autoClear = false;
+const scene = new THREE.Scene(), skyScene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 3, 9000); camera.up.set(0, 0, 1);
+const skyCam = new THREE.PerspectiveCamera(40, 1, 1, 2000); skyCam.up.set(0, 0, 1);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minDistance = 50; controls.maxDistance = 2600;
+scene.add(new THREE.HemisphereLight(0xbcd0ff, 0x161210, 0.75));
+const key = new THREE.DirectionalLight(0xffffff, 1.05); key.position.set(400, -650, 900); scene.add(key);
+const fill = new THREE.DirectionalLight(0x9fb2ff, 0.45); fill.position.set(-700, 500, 300); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xff8a7a, 0.25); rim.position.set(-300, -200, -400); scene.add(rim);
+const lin = (r, g, b) => new THREE.Color().setRGB(r, g, b).convertSRGBToLinear();
+const std = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, metalness: 0.25, roughness: 0.5 }, o));
+function pivotGroup(parent, x, y, z) {
+  const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+  const inner = new THREE.Group(); inner.position.set(-x, -y, -z); g.add(inner);
+  return { g, inner };
+}
+
+// ------------------------------------------------------------------ state
+const S = { alt: 40, az: 0, ra: 0, sid: 0.9, poleLat: 40, poleAz: 0, playing: !REDUCED, warp: 600, xray: false, sky: true,
+  chapter: "overview", simT: 0, status: "", showApp: true, showPole: false, fine: false, bestErr: null, trackRate: 0 };
+let C, G = {}, MESH = {};
+const axisDir = () => new THREE.Vector3(-Math.cos(S.alt * D2R), 0, Math.sin(S.alt * D2R)).applyAxisAngle(new THREE.Vector3(0, 0, 1), S.az * D2R);
+const poleDir = () => new THREE.Vector3(-Math.cos(S.poleLat * D2R), 0, Math.sin(S.poleLat * D2R)).applyAxisAngle(new THREE.Vector3(0, 0, 1), S.poleAz * D2R);
+const errDeg = () => axisDir().angleTo(poleDir()) * R2D;
+
+// ------------------------------------------------------------------ model
+const RA_PIDS = new Set(["M03", "M03b", "M04", "M04b", "B11", "B12", "B16"]);
+const WHEEL_PIDS = new Set(["B01", "M06", "B09", "B10"]);
+const CAR_PIDS = new Set(["M05", "B06", "B07"]);
+const WORM_PIDS = new Set(["B02", "B03", "M07a"]);
+const CPL_PIDS = new Set(["M07b", "M07c"]);
+const XRAY = new Set(["M01L", "M02"]);
+
+function buildModel(meta, buf) {
+  C = meta.consts;
+  const P = new Float32Array(buf, 0, meta.nPos), I = new Uint32Array(buf, meta.nPos * 4, meta.nIdx);
+  const world = new THREE.Group(); scene.add(world); G.world = world;
+  G.azG = new THREE.Group(); G.azG.position.set(0, 0, C.BH_BALL_Z); world.add(G.azG);
+  G.tilt = new THREE.Group(); G.azG.add(G.tilt);
+  G.mount = new THREE.Group(); G.mount.position.set(0, 0, C.BH_PLATFORM[2]); G.mount.rotation.z = C.MOUNT_ROT * D2R; G.tilt.add(G.mount);
+  G.tracker = new THREE.Group(); G.tracker.position.set(-C.MOUNT_XY[0], -C.MOUNT_XY[1], 0); G.mount.add(G.tracker);
+  const ra = pivotGroup(G.tracker, C.RA_X, C.RA_Y, 0); G.raP = ra.g; G.ra = ra.inner;
+  const wh = pivotGroup(G.tracker, C.RA_X, C.RA_Y, 0); G.wheelP = wh.g; G.wheel = wh.inner;
+  const car = pivotGroup(G.tracker, C.PIVOT_X, C.WORM_Y, 0); G.car = car.inner;
+  const worm = pivotGroup(G.car, 0, C.WORM_Y, C.WORM_Z); G.wormP = worm.g; G.worm = worm.inner;
+  const cpl = pivotGroup(G.tracker, 0, C.WORM_Y, C.WORM_Z); G.cplP = cpl.g; G.cpl = cpl.inner;
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0x0b0d11, transparent: true, opacity: 0.45 });
+  const edgeDark = new THREE.LineBasicMaterial({ color: 0x59606b, transparent: true, opacity: 0.35 });
+  for (const p of meta.parts) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(P.slice(p.v[0] * 3, (p.v[0] + p.v[1]) * 3), 3));
+    geo.setIndex(new THREE.BufferAttribute(I.slice(p.i[0], p.i[0] + p.i[1]), 1));
+    geo.computeVertexNormals();
+    const [r, g, b] = p.color, dark = (r + g + b) / 3 < 0.3;
+    const metal = /bronze|brass/i.test(p.name + p.material) ? 0.5 : p.kind === "machined" ? 0.3 : dark ? 0.1 : 0.35;
+    const mat = std(lin(r, g, b), { metalness: metal, roughness: dark ? 0.62 : 0.44, side: THREE.DoubleSide });
+    if (p.pid === "L05") { mat.emissive = lin(0.6, 0.05, 0.03); }
+    const mesh = new THREE.Mesh(geo, mat);
+    if (p.edges) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 32), dark ? edgeDark : edgeMat));
+    MESH[p.pid] = mesh;
+    let parent = G.tracker;
+    if (p.frame === "world") parent = world;
+    else if (p.frame === "ball") parent = G.tilt;
+    else if (RA_PIDS.has(p.pid)) parent = G.ra;
+    else if (WHEEL_PIDS.has(p.pid)) parent = G.wheel;
+    else if (CAR_PIDS.has(p.pid)) parent = G.car;
+    else if (WORM_PIDS.has(p.pid)) parent = G.worm;
+    else if (CPL_PIDS.has(p.pid)) parent = G.cpl;
+    parent.add(mesh);
+  }
+  buildCameraRig(); buildTripod(world);
+}
+function buildCameraRig() {
+  const rig = new THREE.Group(); rig.position.set(C.RA_X, C.RA_Y, C.PLATE_Z1); G.ra.add(rig); G.rig = rig;
+  const dark = std(lin(0.13, 0.14, 0.16), { roughness: 0.55, metalness: 0.2 }), darker = std(lin(0.07, 0.075, 0.085), { roughness: 0.7, metalness: 0.05 });
+  const silver = std(lin(0.55, 0.57, 0.6), { metalness: 0.5, roughness: 0.35 });
+  const cyl = (r, h, m) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 40), m); c.rotation.x = Math.PI / 2; return c; };
+  const base = cyl(24, 22, dark); base.position.z = 11; rig.add(base);
+  const neck = cyl(9, 12, silver); neck.position.z = 28; rig.add(neck);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(15, 32, 20), silver); ball.position.z = 46; rig.add(ball);
+  const cam = new THREE.Group(); cam.position.set(0, 0, 46); rig.add(cam); G.cam = cam;
+  const d0 = new THREE.Vector3(Math.sin(35 * D2R) * 0.5, Math.sin(35 * D2R) * 0.866, Math.cos(35 * D2R)).normalize();
+  const xA = new THREE.Vector3(0, 0, 1).cross(d0).normalize(), yA = d0.clone().cross(xA).normalize();
+  cam.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xA, yA, d0));
+  const add = (geo, m, x, y, z, rx) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); if (rx) o.rotation.x = Math.PI / 2; cam.add(o); };
+  add(new THREE.BoxGeometry(40, 14, 60), dark, 0, 14, 0);
+  add(new THREE.BoxGeometry(128, 92, 62), darker, 0, 67, -8);
+  add(new THREE.BoxGeometry(52, 26, 50), darker, 0, 124, -8);
+  add(new THREE.BoxGeometry(30, 86, 34), darker, -56, 66, 20);
+  add(new THREE.CylinderGeometry(32, 32, 70, 48), dark, 0, 62, 58, true);          // a 35 mm-ish prime
+  add(new THREE.CylinderGeometry(33, 33, 14, 48), darker, 0, 62, 78, true);
+  add(new THREE.CircleGeometry(27, 40), std(lin(0.05, 0.08, 0.14), { metalness: 0.8, roughness: 0.1 }), 0, 62, 93.2);
+}
+function buildTripod(world) {
+  const mat = std(lin(0.16, 0.17, 0.19), { roughness: 0.6 });
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(42, 48, 50, 40), mat); head.rotation.x = Math.PI / 2; head.position.z = -25; world.add(head);
+  const top = new THREE.Vector3(0, 0, -45);
+  for (let k = 0; k < 3; k++) {
+    const a = (90 + k * 120) * D2R, foot = new THREE.Vector3(560 * Math.cos(a), 560 * Math.sin(a), -1150);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(13, 9, foot.distanceTo(top), 16), mat);
+    leg.position.copy(top).add(foot).multiplyScalar(0.5);
+    leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), foot.clone().sub(top).normalize());
+    world.add(leg);
+  }
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(4200, 72), std(lin(0.05, 0.055, 0.06), { roughness: 1, metalness: 0 }));
+  ground.position.z = -1152; world.add(ground);
+}
+
+// ------------------------------------------------------------------ sky
+const SKY_R = 600, SK = {};
+// faint stars within a few degrees of the pole: [deg from pole, position angle, brightness]
+const NEAR_POLE = [[1.85, 38, 0.32], [2.55, 205, 0.28], [1.15, 292, 0.22], [2.85, 118, 0.38], [3.6, 330, 0.5], [2.2, 160, 0.2], [3.2, 255, 0.26]];
+const POLARIS = [0.65, 0, 1.0];
+function dotTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.25, "rgba(255,255,255,.85)"); g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
+}
+const polarVec = (d, pa) => new THREE.Vector3(Math.sin(d * D2R) * Math.cos(pa * D2R), Math.sin(d * D2R) * Math.sin(pa * D2R), Math.cos(d * D2R));
+function buildSky() {
+  SK.root = new THREE.Group(); skyScene.add(SK.root);
+  SK.pole = new THREE.Group(); SK.root.add(SK.pole);
+  SK.stars = new THREE.Group(); SK.pole.add(SK.stars);
+  const tex = dotTexture(), dpr = Math.min(devicePixelRatio || 1, 2);
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const [n, size, bright] of [[2600, 2.0, 0.55], [700, 3.2, 0.8], [140, 5.0, 1.0]]) {
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      let z = rnd() * 2 - 1; if (z > Math.cos(4 * D2R)) z = Math.cos(4 * D2R) - rnd() * 0.5;   // keep the polar cap hand-placed
+      const a = rnd() * 2 * Math.PI, r = Math.sqrt(1 - z * z), t = rnd(), b = bright * (0.55 + 0.45 * rnd());
+      pos.set([SKY_R * r * Math.cos(a), SKY_R * r * Math.sin(a), SKY_R * z], i * 3);
+      col.set([b * (0.85 + 0.15 * t), b * 0.9, b * (1.05 - 0.2 * t)], i * 3);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    SK.stars.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: size * dpr, sizeAttenuation: false, map: tex, transparent: true, depthWrite: false, vertexColors: true })));
+  }
+  for (const [d, pa, b] of NEAR_POLE.concat([POLARIS])) {
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(polarVec(d, pa).multiplyScalar(SKY_R).toArray()), 3));
+    SK.stars.add(new THREE.Points(g, new THREE.PointsMaterial({ size: (b > 0.9 ? 9 : 3) * dpr, sizeAttenuation: false, map: tex, transparent: true, depthWrite: false, color: new THREE.Color(b, b, b * 0.95), opacity: 1 })));
+  }
+  SK.poleRing = ringLine(0.9, 0xf0b35a, 0.8); SK.pole.add(SK.poleRing);
+  const capGeo = new THREE.SphereGeometry(SKY_R * 0.97, 64, 16, 0, Math.PI * 2, Math.PI / 2 + 0.004, Math.PI / 2);
+  const cap = new THREE.Mesh(capGeo, new THREE.MeshBasicMaterial({ color: 0x07090b, side: THREE.BackSide, depthWrite: false })); cap.rotation.x = Math.PI / 2; skyScene.add(cap);
+  const gc = document.createElement("canvas"); gc.width = 4; gc.height = 128;
+  const gx = gc.getContext("2d"), gg = gx.createLinearGradient(0, 0, 0, 128);
+  gg.addColorStop(0, "rgba(40,52,78,0)"); gg.addColorStop(1, "rgba(52,66,96,.55)"); gx.fillStyle = gg; gx.fillRect(0, 0, 4, 128);
+  const glow = new THREE.Mesh(new THREE.CylinderGeometry(SKY_R * 0.96, SKY_R * 0.96, SKY_R * 0.22, 96, 1, true),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, side: THREE.BackSide, depthWrite: false }));
+  glow.rotation.x = Math.PI / 2; glow.position.z = SKY_R * 0.11; skyScene.add(glow);
+  // what the straw sees, centred on the RA axis
+  SK.axis = new THREE.Group(); skyScene.add(SK.axis);
+  SK.tube = ringLine(1.51, 0xd8b25a, 0.95); SK.axis.add(SK.tube);
+  const cm = new THREE.LineBasicMaterial({ color: 0xff5547 });
+  for (const [a, b] of [[[-1, 0], [1, 0]], [[0, -1], [0, 1]]])
+    SK.axis.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a[0] * 5, a[1] * 5, SKY_R * 0.99), new THREE.Vector3(b[0] * 5, b[1] * 5, SKY_R * 0.99)]), cm));
+  SK.fov = loopLine(5, 0xf0b35a, 0.9);
+}
+function ringLine(deg, color, opacity) {
+  const pts = [], r = SKY_R * Math.sin(deg * D2R), z = SKY_R * Math.cos(deg * D2R);
+  for (let i = 0; i <= 72; i++) { const a = i / 72 * 2 * Math.PI; pts.push(new THREE.Vector3(r * Math.cos(a), r * Math.sin(a), z)); }
+  return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+}
+function loopLine(n, color, opacity) {
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  const l = new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity })); skyScene.add(l); return l;
+}
+function cameraFrame() {
+  const q = new THREE.Quaternion(); G.cam.getWorldQuaternion(q);
+  return { dir: new THREE.Vector3(0, 0, 1).applyQuaternion(q), right: new THREE.Vector3(1, 0, 0).applyQuaternion(q), up: new THREE.Vector3(0, 1, 0).applyQuaternion(q) };
+}
+function fieldCorners(f) {
+  const tx = Math.tan(18.0 * D2R), ty = Math.tan(12.4 * D2R), out = [];    // ~35 mm on APS-C
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]])
+    out.push(f.dir.clone().addScaledVector(f.right, sx * tx).addScaledVector(f.up, sy * ty).normalize().multiplyScalar(SKY_R * 0.985));
+  return out;
+}
+
+// ------------------------------------------------------------------ apply
+const Z = new THREE.Vector3(0, 0, 1);
+function apply() {
+  G.azG.rotation.z = S.az * D2R;
+  G.tilt.rotation.y = -(90 - S.alt) * D2R;
+  G.wheelP.rotation.z = S.ra; G.raP.rotation.z = S.ra;
+  G.wormP.rotation.x = -S.ra * C.Z_WHEEL; G.cplP.rotation.x = -S.ra * C.Z_WHEEL;
+  SK.root.visible = S.sky;
+  SK.pole.quaternion.setFromUnitVectors(Z, poleDir());
+  SK.stars.rotation.z = -S.sid;
+  SK.poleRing.visible = S.showPole || S.chapter === "expose";
+  SK.axis.quaternion.setFromUnitVectors(Z, axisDir());
+  scene.updateMatrixWorld(true);
+  const a = SK.fov.geometry.attributes.position;
+  fieldCorners(cameraFrame()).forEach((p, i) => a.setXYZ(i, p.x, p.y, p.z)); a.needsUpdate = true; SK.fov.geometry.computeBoundingSphere();
+  SK.fov.visible = G.rig.visible;
+}
+
+// ------------------------------------------------------------------ sight view (2D, through the tube)
+const sc = $("sight"), sx = sc.getContext("2d");
+function starWorld(d, pa) {
+  return polarVec(d, pa).applyAxisAngle(Z, -S.sid).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(Z, poleDir()));
+}
+function frameFor(f) {
+  const up = Z.clone().addScaledVector(f, -f.z).normalize(), right = f.clone().cross(up).normalize();
+  return { f, up, right };
+}
+function project(fr, s, R, half) {
+  const dz = s.dot(fr.f); if (dz <= 0) return null;
+  const k = R / Math.tan(half * D2R);
+  return [s.dot(fr.right) / dz * k, -s.dot(fr.up) / dz * k];
+}
+function polarisClock() {
+  const fr = frameFor(poleDir()), p = project(fr, starWorld(...POLARIS.slice(0, 2)), 1, 1.51);
+  const ang = (Math.atan2(p[0], -p[1]) * R2D + 360) % 360, h = ang / 30;
+  const hh = Math.floor(h) || 12, mm = Math.round((h - Math.floor(h)) * 60);
+  return { p, text: `${hh}:${String(mm % 60).padStart(2, "0")}` };
+}
+function drawSight() {
+  const W = sc.width, R = W / 2 - 6, cx = W / 2, cy = W / 2, half = C.FIELD_HALF_DEG;
+  sx.clearRect(0, 0, W, W);
+  sx.save(); sx.beginPath(); sx.arc(cx, cy, R, 0, Math.PI * 2); sx.clip();
+  const g = sx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R); g.addColorStop(0, "#0d1322"); g.addColorStop(1, "#05070c");
+  sx.fillStyle = g; sx.fillRect(0, 0, W, W);
+  const fr = frameFor(axisDir());
+  // app ring: where Polaris belongs when the tube is on the pole
+  if (S.showApp) {
+    const pc = polarisClock(), k = R / Math.tan(half * D2R) / (1 / Math.tan(1.51 * D2R));
+    const tp = [pc.p[0] * k, pc.p[1] * k];
+    // place the target relative to where the pole appears *in the tube frame*: the crosshair is the axis, so the ring is fixed to the crosshair
+    sx.strokeStyle = "rgba(240,179,90,.85)"; sx.setLineDash([5, 5]); sx.lineWidth = 2;
+    sx.beginPath(); sx.arc(cx + tp[0], cy + tp[1], W * 0.035, 0, Math.PI * 2); sx.stroke();
+    sx.setLineDash([2, 6]); sx.strokeStyle = "rgba(240,179,90,.35)"; sx.lineWidth = 1.5;
+    sx.beginPath(); sx.arc(cx, cy, Math.hypot(tp[0], tp[1]), 0, Math.PI * 2); sx.stroke(); sx.setLineDash([]);
+  }
+  const pp = project(fr, starWorld(POLARIS[0], POLARIS[1]), R, half);
+  if (pp && Math.hypot(pp[0], pp[1]) > R * 0.98) {             // Polaris outside the tube: point to it
+    const a = Math.atan2(pp[1], pp[0]), rx = cx + Math.cos(a) * (R - 16), ry = cy + Math.sin(a) * (R - 16);
+    sx.save(); sx.translate(rx, ry); sx.rotate(a); sx.fillStyle = "rgba(240,179,90,.9)";
+    sx.beginPath(); sx.moveTo(10, 0); sx.lineTo(-6, -8); sx.lineTo(-2, 0); sx.lineTo(-6, 8); sx.closePath(); sx.fill(); sx.restore();
+    sx.fillStyle = "rgba(240,179,90,.85)"; sx.font = `500 ${Math.round(W * 0.042)}px "IBM Plex Mono", monospace`; sx.textAlign = "center";
+    sx.fillText("Polaris " + fmtArc(Math.atan(Math.hypot(pp[0], pp[1]) / R * Math.tan(half * D2R)) * R2D), cx - Math.cos(a) * R * 0.35, cy - Math.sin(a) * R * 0.35);
+  }
+  for (const [d, pa, b] of NEAR_POLE.concat([POLARIS])) {
+    const p = project(fr, starWorld(d, pa), R, half); if (!p) continue;
+    const x = cx + p[0], y = cy + p[1], r = b > 0.9 ? 5 : 1.6 + b * 2;
+    const sg = sx.createRadialGradient(x, y, 0, x, y, r * 2.6);
+    sg.addColorStop(0, `rgba(255,250,235,${Math.min(1, b + 0.25)})`); sg.addColorStop(1, "rgba(255,250,235,0)");
+    sx.fillStyle = sg; sx.beginPath(); sx.arc(x, y, r * 2.6, 0, Math.PI * 2); sx.fill();
+  }
+  if (S.showPole) {
+    const p = project(fr, poleDir(), R, half);
+    if (p) { sx.strokeStyle = "#f0b35a"; sx.lineWidth = 1.6; const x = cx + p[0], y = cy + p[1];
+      sx.beginPath(); sx.moveTo(x - 7, y); sx.lineTo(x + 7, y); sx.moveTo(x, y - 7); sx.lineTo(x, y + 7); sx.stroke(); }
+  }
+  // crosshair: red-lit fishing line
+  sx.strokeStyle = "rgba(255,85,71,.75)"; sx.lineWidth = 1.4;
+  sx.beginPath(); sx.moveTo(cx - R, cy); sx.lineTo(cx + R, cy); sx.moveTo(cx, cy - R); sx.lineTo(cx, cy + R); sx.stroke();
+  sx.restore();
+  sx.strokeStyle = "#3a3220"; sx.lineWidth = 6; sx.beginPath(); sx.arc(cx, cy, R + 2, 0, Math.PI * 2); sx.stroke();
+  sx.strokeStyle = "#d8b25a"; sx.lineWidth = 2; sx.beginPath(); sx.arc(cx, cy, R + 4, 0, Math.PI * 2); sx.stroke();
+}
+// drag the sky in the sight view = move the ball head
+let drag = null;
+sc.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; sc.setPointerCapture(e.pointerId); stopAuto(); });
+sc.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const rect = sc.getBoundingClientRect(), R = rect.width / 2 - 3, degPerPx = C.FIELD_HALF_DEG / R * (S.fine ? 0.35 : 1);
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY };
+  nudge(dx * degPerPx / Math.cos(S.alt * D2R), dy * degPerPx);   // grab the sky
+});
+sc.addEventListener("pointerup", () => (drag = null));
+sc.addEventListener("pointercancel", () => (drag = null));
+function nudge(dAz, dAlt) {
+  S.az = Math.max(-10, Math.min(10, S.az + dAz)); S.alt = Math.max(25, Math.min(55, S.alt + dAlt)); S.touched = true;
+}
+function stepNudge(dir) {
+  stopAuto();
+  const st = S.fine ? 0.04 : 0.25;
+  if (dir === "alt+") nudge(0, st); if (dir === "alt-") nudge(0, -st);
+  if (dir === "az+") nudge(st / Math.cos(S.alt * D2R), 0); if (dir === "az-") nudge(-st / Math.cos(S.alt * D2R), 0);
+}
+sc.addEventListener("keydown", (e) => {
+  const m = { ArrowUp: "alt+", ArrowDown: "alt-", ArrowLeft: "az+", ArrowRight: "az-" }[e.key];
+  if (m) { e.preventDefault(); stepNudge(m); }
+});
+
+// ------------------------------------------------------------------ readouts
+function fmtArc(deg) {
+  const m = deg * 60; if (m < 60) return m.toFixed(m < 10 ? 1 : 0) + "′";
+  const d = Math.floor(m / 60); return d + "° " + String(Math.round(m - d * 60)).padStart(2, "0") + "′";
+}
+function maxSub(err, f, pix) {
+  const scale = 206.265 * pix / f, rate = Math.max(err, 1 / 60) * 3600 * SIDEREAL;
+  return scale / rate;
+}
+const fmtT = (t) => t >= 600 ? "10 min +" : t >= 120 ? `${(t / 60).toFixed(1)} min` : `${Math.round(t)} s`;
+let lastHud = 0;
+function hud() {
+  const now = performance.now(); if (now - lastHud < 110) return; lastHud = now;
+  const e = errDeg(), m = e * 60;
+  $("err").textContent = fmtArc(e); $("err").className = m < 10 ? "ok" : m < 20 ? "meh" : "bad";
+  $("grade").textContent = m < 10 ? "excellent" : m < 20 ? "good" : m < 45 ? "close" : "keep going";
+  $("status").textContent = S.status;
+  const pc = polarisClock(); $("r_clock").textContent = `${pc.text} position, 0.65°`;
+  $("r_alt").textContent = S.alt.toFixed(2) + "°";
+  $("r_az").textContent = (S.az >= 0 ? "+" : "−") + Math.abs(S.az).toFixed(2) + "°";
+  const raH = ((-S.ra * R2D / 15) % 24 + 24) % 24, h = Math.floor(raH);
+  $("r_ra").textContent = `${h}h ${String(Math.floor((raH - h) * 60)).padStart(2, "0")}m`;
+  $("r_us").textContent = (S.trackRate * 1280000 / (2 * Math.PI)).toFixed(2) + " /s";
+  if (document.activeElement !== $("alt")) $("alt").value = S.alt;
+  if (document.activeElement !== $("az")) $("az").value = S.az;
+  $("altOut").textContent = S.alt.toFixed(1) + "°"; $("azOut").textContent = (S.az >= 0 ? "+" : "−") + Math.abs(S.az).toFixed(1) + "°";
+  if (S.chapter === "align" && S.touched && !tweens.length)
+    S.status = m < 10 ? "Excellent. Lock the ball head." : m < 20 ? "Good enough. Lock it, or keep refining." : m < 90 ? "Polaris in view. Put it on the amber ring." : "Loosen the ball head and find Polaris";
+  if (S.chapter === "align") S.bestErr = e;
+  const tb = $("subs");
+  if (tb) {
+    const err = S.chapter === "expose" ? e : S.bestErr ?? e;
+    tb.innerHTML = FOCALS.map((f) => {
+      const a = maxSub(err, f, 3.9), b = maxSub(err, f, 5.9), cls = (t) => t >= 90 ? "ok" : t >= 30 ? "meh" : "bad";
+      return `<tr><td>${f} mm</td><td class="${cls(a)}">${fmtT(a)}</td><td class="${cls(b)}">${fmtT(b)}</td></tr>`;
+    }).join("");
+    $("subErr").textContent = fmtArc(err);
+  }
+}
+
+// ------------------------------------------------------------------ labels
+const LBL = [];
+function label(text, ref, chapters, cls = "") {
+  const el = document.createElement("div"); el.className = "lbl " + cls;
+  el.innerHTML = cls.includes("card") ? `<span>${text}</span>` : `<i></i><span>${text}</span>`;
+  $("labels").appendChild(el);
+  LBL.push({ el, ref, chapters: new Set(chapters), sky: /sky|card/.test(cls) });
+}
+const tl = (x, y, z) => G.tracker.localToWorld(new THREE.Vector3(x, y, z));
+function buildLabels() {
+  const tp = (x, y, z) => () => tl(x, y, z);
+  label("Mk1 drive box", tp(47.5, -42.5, 12), ["overview"]);
+  label("Straw sight", tp(C.SIGHT_X, C.SIGHT_Y, 70), ["overview"]);
+  label("Your ball head", () => new THREE.Vector3(0, -26, 30), ["overview"]);
+  label("Pancake NEMA 17", tp(60, -21, 48), ["drive"]);
+  label("Steel worm", tp(-7.5, -21, 35), ["drive"]);
+  label("Bronze wheel, 100 teeth", tp(-28, 18, 32), ["drive"]);
+  label("Front cap, crosshair", tp(C.SIGHT_X, C.SIGHT_Y, C.FRONT_CAP[1]), ["sight"]);
+  label("Ø8 brass tube", tp(C.SIGHT_X, C.SIGHT_Y - 4, 66), ["sight"]);
+  label("Bracket, bored in one setup", tp(C.SIGHT_X - 5, C.SIGHT_Y - 12, 30), ["sight"]);
+  label("Eye: 1.5 mm pinhole", tp(C.SIGHT_X, C.SIGHT_Y, C.REAR_CAP[0]), ["sight", "align"]);
+  label("Set screw", tp(C.SIGHT_X, C.SIGHT_Y + 12, 14), ["sight"]);
+  const all = CH.map((c) => c.id);
+  label("Where the straw points", () => axisDir().multiplyScalar(SKY_R).add(new THREE.Vector3(0, 0, SKY_R * 0.03)), ["sight", "align"], "sky");
+  label("Celestial pole", () => poleDir().multiplyScalar(SKY_R), ["expose"], "sky");
+  for (const [t, v] of [["N", [-1, 0, 0.02]], ["E", [0, 1, 0.02]], ["S", [1, 0, 0.02]], ["W", [0, -1, 0.02]]])
+    label(t, () => new THREE.Vector3(...v).normalize().multiplyScalar(SKY_R), all, "card");
+}
+const _v = new THREE.Vector3();
+function updateLabels(w, h) {
+  for (const L of LBL) {
+    let show = L.chapters.has(S.chapter) && !(L.sky && !S.sky);
+    if (show) {
+      _v.copy(L.ref()).project(L.sky ? skyCam : camera);
+      if (_v.z > 1 || _v.z < -1 || Math.abs(_v.x) > 1.05 || Math.abs(_v.y) > 1.05) show = false;
+      else L.el.style.transform = `translate(${((_v.x + 1) / 2 * w).toFixed(1)}px, ${((1 - _v.y) / 2 * h).toFixed(1)}px) translate(-7px,-50%)`;
+    }
+    L.el.hidden = !show;
+  }
+}
+
+// ------------------------------------------------------------------ tweens + camera flights
+const tweens = [];
+const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function lerpState(to, ms) {
+  const from = {}; for (const k in to) from[k] = S[k];
+  return new Promise((res) => tweens.push({ t0: S.simT, ms: REDUCED ? 1 : ms, fn: (e) => { for (const k in to) S[k] = from[k] + (to[k] - from[k]) * e; }, res }));
+}
+function runTweens() {
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const tw = tweens[i], t = Math.min(1, (S.simT - tw.t0) / tw.ms); tw.fn(ease(t));
+    if (t >= 1) { tweens.splice(i, 1); tw.res(); }
+  }
+}
+function stopAuto() { tweens.length = 0; }
+let flight = null;
+function fly(target, dir, dist, ms = 1400) {
+  const d = (dir.isVector3 ? dir.clone() : new THREE.Vector3(...dir)).normalize();
+  dist *= camera.aspect < 1 ? 1.5 : 1;
+  const toT = target.clone(), toP = target.clone().addScaledVector(d, dist);
+  if (REDUCED) { controls.target.copy(toT); camera.position.copy(toP); return; }
+  flight = { t0: performance.now(), ms, fT: controls.target.clone(), fP: camera.position.clone(), toT, toP };
+}
+function runFlight() {
+  if (!flight) return;
+  const t = Math.min(1, (performance.now() - flight.t0) / flight.ms), e = ease(t);
+  controls.target.lerpVectors(flight.fT, flight.toT, e); camera.position.lerpVectors(flight.fP, flight.toP, e);
+  if (t >= 1) flight = null;
+}
+const tdir = (x, y, z) => new THREE.Vector3(x, y, z).applyQuaternion(G.tracker.getWorldQuaternion(new THREE.Quaternion()));
+const VIEWS = {
+  overview: () => [new THREE.Vector3(-10, -20, 150), [0.75, -1.2, 0.42], 820],
+  drive: () => [tl(2, -14, 30), tdir(-0.15, -1, 0.5), 290],
+  sight: () => [tl(C.SIGHT_X, C.SIGHT_Y, 32), tdir(-1, -0.75, 0.25), 330],
+  align: () => [tl(C.SIGHT_X, C.SIGHT_Y, 300), tdir(-0.75, -0.25, -1), 760],
+  expose: () => [new THREE.Vector3(-200, 0, 560), [0.66, 0.14, -0.74], 1250],
+};
+
+// ------------------------------------------------------------------ chapters
+function setChapter(id, flyCam = true) {
+  const ch = CH.find((c) => c.id === id); if (!ch) return;
+  S.chapter = id; S.status = ""; stopAuto();
+  document.querySelectorAll("#chapters button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.id === id)));
+  const i = CH.indexOf(ch);
+  let html = `<h2>${ch.h}</h2>${ch.p.map((t) => `<p>${t}</p>`).join("")}`;
+  if (ch.steps) html += `<ol class="steps">${ch.steps.map((t) => `<li>${t}</li>`).join("")}</ol>`;
+  if (ch.facts) html += `<dl class="facts">${ch.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+  if (ch.table) html += `<p>Your alignment: <b id="subErr">–</b></p><div class="tbl"><table><thead><tr><th>Lens</th><th>APS-C 24 MP</th><th>Full frame 24 MP</th></tr></thead><tbody id="subs"></tbody></table></div>`;
+  if (ch.note) html += `<p class="cap" style="text-align:left">${ch.note}</p>`;
+  html += `<p class="try">${ch.tryText}</p><div class="nav">`;
+  if (id === "align") html += `<button class="btn" id="reset">Start over</button>`;
+  html += i < CH.length - 1 ? `<button class="btn" id="next">Next: ${CH[i + 1].name}</button>` : `<button class="btn" id="next">Back to start</button>`;
+  $("chapterBody").innerHTML = html + "</div>";
+  $("next").onclick = () => setChapter(CH[(i + 1) % CH.length].id);
+  if ($("reset")) $("reset").onclick = () => startAlign();
+  setXray(id === "drive");
+  G.rig.visible = ["overview", "expose"].includes(id);
+  const sightOn = ["sight", "align", "expose"].includes(id);
+  $("sightWrap").hidden = !sightOn; $("pad").hidden = id !== "align";
+  if (flyCam) { const [t, d, r] = VIEWS[id](); fly(t, d, r); }
+  if (id === "align") startAlign();
+  if (id === "overview" || id === "drive") { if (errDeg() > 0.05 && S.bestErr == null) lerpState({ alt: S.poleLat, az: S.poleAz }, 900); }
+}
+function startAlign() {
+  stopAuto();
+  S.alt = S.poleLat - 3.1; S.az = 2.4;
+  S.status = "Loosen the ball head and find Polaris";
+  S.bestErr = null; S.touched = false;
+}
+function setXray(on) {
+  S.xray = on; $("xray").setAttribute("aria-pressed", String(on));
+  for (const pid of XRAY) { const m = MESH[pid]; if (!m) continue; m.material.transparent = on; m.material.opacity = on ? 0.14 : 1; m.material.depthWrite = !on; m.material.needsUpdate = true; }
+}
+
+// tracking motion
+function demo(dt) {
+  S.trackRate = 0;
+  const tracking = ["overview", "drive", "expose"].includes(S.chapter);
+  if (tracking && S.playing) {
+    const w = SIDEREAL * S.warp * dt / 1000; S.trackRate = SIDEREAL;
+    S.sid += w; S.ra -= w;
+    if (-S.ra > 50 * D2R && !tweens.length) { S.status = "Looping the demo"; lerpState({ ra: 0 }, 1500).then(() => (S.status = "")); }
+  }
+}
+
+// ------------------------------------------------------------------ UI
+function buildUI() {
+  $("chapters").innerHTML = CH.map((c) => `<li><button type="button" data-id="${c.id}"><b>${String(c.n).padStart(2, "0")}</b><span>${c.name}</span></button></li>`).join("");
+  document.querySelectorAll("#chapters button").forEach((b) => (b.onclick = () => setChapter(b.dataset.id)));
+  const play = $("play"), setPlay = (on) => { S.playing = on; play.textContent = on ? "Pause" : "Play"; play.setAttribute("aria-pressed", String(on)); };
+  setPlay(S.playing); play.onclick = () => setPlay(!S.playing);
+  $("warp").onchange = (e) => (S.warp = +e.target.value);
+  $("alt").oninput = (e) => { stopAuto(); S.alt = +e.target.value; S.touched = true; };
+  $("az").oninput = (e) => { stopAuto(); S.az = +e.target.value; S.touched = true; };
+  $("xray").onclick = () => setXray(!S.xray);
+  $("skyBtn").onclick = () => { S.sky = !S.sky; $("skyBtn").setAttribute("aria-pressed", String(S.sky)); };
+  document.querySelectorAll("#pad button").forEach((b) => (b.onclick = () => stepNudge(b.dataset.d)));
+  const tg = (id, key) => { $(id).onclick = () => { S[key] = !S[key]; $(id).setAttribute("aria-pressed", String(S[key])); }; };
+  tg("tgApp", "showApp"); tg("tgPole", "showPole"); tg("tgFine", "fine");
+  addEventListener("keydown", (e) => { if (e.code === "Space" && e.target === document.body) { e.preventDefault(); setPlay(!S.playing); } });
+}
+
+// ------------------------------------------------------------------ loop
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = skyCam.aspect = w / h; camera.updateProjectionMatrix(); skyCam.updateProjectionMatrix();
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(100, now - last); last = now;
+  if (S.playing) S.simT += dt;
+  runTweens(); demo(S.playing ? dt : 0); runFlight(); controls.update();
+  apply();
+  skyCam.quaternion.copy(camera.quaternion); skyCam.fov = camera.fov;
+  renderer.clear(); if (S.sky) renderer.render(skyScene, skyCam);
+  renderer.clearDepth(); renderer.render(scene, camera);
+  updateLabels(canvas.clientWidth, canvas.clientHeight);
+  if (!$("sightWrap").hidden) drawSight();
+  hud();
+  requestAnimationFrame(frame);
+}
+async function loadPack(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status);
+  const b64 = (await r.text()).trim(), bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+}
+async function start() {
+  try {
+    const [meta, buf] = await Promise.all([fetch("model.json").then((r) => { if (!r.ok) throw new Error("model.json " + r.status); return r.json(); }), loadPack("model.txt")]);
+    buildModel(meta, buf); buildSky(); buildUI(); buildLabels();
+    addEventListener("resize", resize); resize();
+    S.alt = C.SITE_LAT; S.poleLat = C.SITE_LAT;
+    apply(); setChapter("overview", false);
+    const [t, d, r] = VIEWS.overview(); controls.target.copy(t);
+    camera.position.copy(t.clone().addScaledVector(new THREE.Vector3(...d).normalize(), r * (camera.aspect < 1 ? 1.5 : 1)));
+    $("loading").hidden = true;
+    requestAnimationFrame(frame);
+  } catch (err) {
+    $("loading").textContent = "Could not load the model files (" + err.message + "). Reload the page to try again.";
+    console.error(err);
+  }
+}
+start();
+})();
+</script>

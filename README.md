@@ -36,6 +36,23 @@ The design is a parametric [build123d](https://github.com/gumyr/build123d) model
 
 ![Wedge at latitude 20, 40 and 60 degrees](cad/out/renders/02_side_lat20_40_60.png)
 
+## Tracker Mk1 Lite
+
+The cheap variant keeps only the rotating part. The Mk1 drive box screws onto your ball head, and a "straw" polar sight replaces the motorized wedge: an Ø8 brass tube in a bracket bored parallel to the RA axis, with a 1.5 mm pinhole at the eye and a fishing-line crosshair at the front.
+
+- **Sight:** 3.0° upright field. Polaris sits 0.43 of the way out from the centre.
+- **Alignment:** about 0.2–0.3°.
+- **Parts you buy:** about $33–53, down from $115–143 with the auto wedge.
+- **Sub length:** several minutes at 24–50 mm. At 200 mm the worm's periodic error limits you to about 60–90 s.
+
+![Tracker Mk1 Lite](cad/out/lite/renders/01_lite_iso.png)
+
+| Path | What |
+|---|---|
+| [`cad/lite.py`](cad/lite.py) | Sight parts L01–L06 + ball-head reference, checks, STEP export, renders |
+| [`cad/out/lite/`](cad/out/lite) | STEP (bracket, caps, housing with taps, assemblies) and renders |
+| [`web-lite/`](web-lite) | **Tracker Mk1 Lite Explorer**: 3D model with a live view through the straw for practising alignment |
+
 ## Repository layout
 
 | Path | What |

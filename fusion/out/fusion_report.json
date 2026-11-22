@@ -1,0 +1,118 @@
+{
+  "import_s": 1.1,
+  "parts": [
+    "B01 Worm wheel m0.5 100T:1",
+    "B02 Worm m0.5 single start:1",
+    "B03 Worm shaft 5 mm:1",
+    "B04 6002-2RS bearing (bottom):1",
+    "B05 6002-2RS bearing (top):1",
+    "B06 685-2RS bearing (left):1",
+    "B07 685-2RS bearing (right):1",
+    "B08 Pancake NEMA 17 (25 mm):1",
+    "B09 Clutch friction washer (below wheel):1",
+    "B10 Clutch friction washer (above wheel):1",
+    "B11 Thrust washer 15x19x1:1",
+    "B12 M14x1 slotted preload nut:1",
+    "B13 Pivot shoulder screw M3, 4x6 shoulder:1",
+    "B14 Mesh preload spring 0.6x3.4, 15 free:1",
+    "B15 M5 preload set screw:1",
+    "B16 Drive pins 3x20.5 (2):1",
+    "B17 Worm spacer, left 5x7:1",
+    "B18 Worm spacer, right 5x7:1",
+    "B19 Shaft collar 5 mm, stepped face:1",
+    "B20 Shim washer 5x7x0.7:1",
+    "B21 Internal circlip DIN 472-32:1",
+    "E01 Perfboard:1",
+    "E02 ESP32-C3 SuperMini:1",
+    "E03 TMC2209 module (under board):1",
+    "E04 USB-C 5 V breakout:1",
+    "E05 M2.5 standoffs x4:1",
+    "M01 Housing:1",
+    "M02 Lid:1",
+    "M03 RA shaft:1",
+    "M03b Clutch spacer sleeve:1",
+    "M04 Output plate:1",
+    "M04b Clutch knob:1",
+    "M05 Worm carriage:1",
+    "M06 Clutch bushing:1",
+    "M07a Oldham hub, worm side:1",
+    "M07b Oldham disc:1",
+    "M07c Oldham hub, motor side:1"
+  ],
+  "part_count": 37,
+  "interference_static": [
+    {
+      "a": "B01 Worm wheel m0.5 100T",
+      "b": "B02 Worm m0.5 single start",
+      "mm3": 9.354
+    }
+  ],
+  "materials": "21 occurrences given materials",
+  "mass_g": 2669.8,
+  "center_of_mass_mm": [
+    6.9,
+    -1.7,
+    31.4
+  ],
+  "interference_ra_sweep": {
+    "30": [
+      {
+        "a": "B01 Worm wheel m0.5 100T",
+        "b": "B02 Worm m0.5 single start",
+        "mm3": 8.74
+      }
+    ],
+    "60": [
+      {
+        "a": "B01 Worm wheel m0.5 100T",
+        "b": "B02 Worm m0.5 single start",
+        "mm3": 0.076
+      }
+    ],
+    "90": [
+      {
+        "a": "B01 Worm wheel m0.5 100T",
+        "b": "B02 Worm m0.5 single start",
+        "mm3": 9.354
+      }
+    ],
+    "135": [
+      {
+        "a": "B01 Worm wheel m0.5 100T",
+        "b": "B02 Worm m0.5 single start",
+        "mm3": 3.08
+      }
+    ],
+    "180": [
+      {
+        "a": "B01 Worm wheel m0.5 100T",
+        "b": "B02 Worm m0.5 single start",
+        "mm3": 9.354
+      }
+    ],
+    "270": [
+      {
+        "a": "B01 Worm wheel m0.5 100T",
+        "b": "B02 Worm m0.5 single start",
+        "mm3": 9.354
+      }
+    ]
+  },
+  "ra_parts": [
+    "M03 RA shaft:1",
+    "M03b Clutch spacer sleeve:1",
+    "M04 Output plate:1",
+    "M04b Clutch knob:1",
+    "M06 Clutch bushing:1",
+    "B01 Worm wheel m0.5 100T:1",
+    "B09 Clutch friction washer (below wheel):1",
+    "B10 Clutch friction washer (above wheel):1",
+    "B11 Thrust washer 15x19x1:1",
+    "B12 M14x1 slotted preload nut:1",
+    "B16 Drive pins 3x20.5 (2):1"
+  ],
+  "joints": [
+    "ra",
+    "worm"
+  ]
+}

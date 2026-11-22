@@ -1,0 +1,10 @@
+{
+  "autodeskProduct": "Fusion360",
+  "type": "script",
+  "author": "Tracker Mk1",
+  "description": {
+    "": "Import the Tracker Mk1 box STEP, run interference + mass checks, sweep the RA output, add drag-able joints"
+  },
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

@@ -67,8 +67,11 @@ BOSS_R = 20.0                            # bearing boss around the RA axis
 # --- RA stack heights (TRACKER Z) -------------------------------------------
 NUT_Z0 = 3.0                             # M14x1 preload nut, Z 3..8
 BOT_SEAT_Z0 = 8.0                        # bottom 6002, Z 8..17
-BOSS_TOP = BOT_SEAT_Z0 + B6002[2]        # 17
-PTFE_T = 0.5
+BOSS_TOP = BOT_SEAT_Z0 + B6002[2]        # 17 = bottom bearing top = shaft shoulder
+CIRCLIP_T, CIRCLIP_GROOVE = 1.2, 1.3     # DIN 472 32 mm internal ring over the bottom 6002
+CIRCLIP_R0, CIRCLIP_R1 = 13.6, 16.85     # ring bore / groove radius
+BOSS_Z1 = BOSS_TOP + CIRCLIP_GROOVE + 1.2   # 19.5, housing boss top
+PTFE_T = 0.5                             # clutch friction washers (vulcanised fibre)
 WHEEL_Z0 = WORM_Z - FACE_W / 2           # 26
 WHEEL_Z1 = WORM_Z + FACE_W / 2           # 32
 SHOULDER_Z1 = WHEEL_Z0 - PTFE_T          # 25.5
@@ -76,22 +79,29 @@ SPACER_Z0 = WHEEL_Z1 + PTFE_T            # 32.5
 LID_T = 8.0
 LID_Z0, LID_Z1 = HZ, HZ + LID_T          # 48..56
 LID_BOSS_H = 4.0
-BOSS_Z1 = LID_Z1 + LID_BOSS_H            # 60
-TOP_BRG_Z0 = BOSS_Z1 - B6002[2]          # 51
-WASHER_Z1 = BOSS_Z1 + 1.0                # 61
+LID_BOSS_Z1 = LID_Z1 + LID_BOSS_H        # 60
+TOP_BRG_Z0 = LID_BOSS_Z1 - B6002[2]      # 51
+TOP_FLOAT = 0.3                          # top 6002 floats axially: no ledge under its outer ring
+WASHER_Z1 = LID_BOSS_Z1 + 1.0            # 61
 KNOB_Z0, KNOB_Z1 = WASHER_Z1, WASHER_Z1 + 7.0   # 61..68
 SPIGOT_Z1 = KNOB_Z1 + 6.0                # 74
 PLATE_Z0, PLATE_Z1 = KNOB_Z1 + 1.0, KNOB_Z1 + 13.0  # 69..81
 CROSS_PIN_Z = 71.5
+DRIVE_PIN_R0 = 4.1                       # two radial pins stop short of the 8 mm sight bore
 
 # --- worm carriage M05 ------------------------------------------------------
-PIVOT_X = -31.5
-CAR_X0, CAR_X1 = -35.0, 28.0
+PIVOT_X = 31.5                           # pivot at the motor end: the Oldham sees ~no offset
+PIVOT_TAP_Z0 = FLOOR - 6.0               # M3 shoulder screw tap, z 4..10
+PIVOT_HOLE_R = 2.05                      # carriage bore on the 4 mm shoulder
+CAR_X0, CAR_X1 = -37.0, 35.5
 CAR_Y0, CAR_Y1 = -29.0, -13.0
 CAR_BASE_Z1 = FLOOR + 6.0                # 16
 UPRIGHTS = ((-28.0, -22.0), (20.3, 26.3))
-BRG_X = ((-27.5, -22.5), (20.8, 25.8))   # 685 positions
-SPRING_X, SPRING_Z = 25.0, 13.0          # mesh preload spring + set screw
+BRG_X = ((-28.0, -23.0), (21.3, 26.3))   # 685s, counterbored from outside against 1 mm shoulders
+BRG_SHOULDER_R = 4.25                    # 8.5 through: bears on the outer ring only
+WORM_X0 = RA_X - WORM_LEN / 2            # -15.5
+WORM_SHAFT = (-34.0, 31.0)
+SPRING_X, SPRING_Z = -32.0, 13.0         # mesh preload spring + set screw (free end of the carriage)
 
 # --- motor + Oldham coupler M07 ---------------------------------------------
 PANCAKE_L = 25.0
@@ -246,10 +256,11 @@ def arc_slot(R, half_deg, width, z0, z1, centre_deg=90.0) -> Part:
 def m01_housing() -> Part:
     h = rbox(-HX / 2, HX / 2, -HY / 2, HY / 2, 0, HZ, R_OUT)
     h -= rbox(-HX / 2 + WALL, HX / 2 - WALL, -HY / 2 + WALL, HY / 2 - WALL, FLOOR, HZ + 1, R_IN)
-    h += cz(BOSS_R, FLOOR - 0.01, BOSS_TOP, RA_X, RA_Y)                  # bearing boss
-    h -= cz(B6002[1] / 2, BOT_SEAT_Z0, BOSS_TOP + 1, RA_X, RA_Y)          # 6002 seat
+    h += cz(BOSS_R, FLOOR - 0.01, BOSS_Z1, RA_X, RA_Y)                   # bearing boss
+    h -= cz(B6002[1] / 2, BOT_SEAT_Z0, BOSS_Z1 + 1, RA_X, RA_Y)           # 6002 seat
+    h -= cz(CIRCLIP_R1, BOSS_TOP, BOSS_TOP + CIRCLIP_GROOVE, RA_X, RA_Y)  # circlip groove
     h -= cz(14.0, -1, BOT_SEAT_Z0 + 0.01, RA_X, RA_Y)                    # nut recess / sight path
-    h -= cz(1.5, FLOOR - 6, FLOOR + 1, PIVOT_X, WORM_Y)                  # carriage pivot pin
+    h -= cz(1.25, PIVOT_TAP_Z0, FLOOR + 1, PIVOT_X, WORM_Y)              # M3 pivot shoulder screw
     xw = HX / 2                                                          # motor face (+X wall)
     h -= cx(11.25, xw - 2.2, xw + 1, WORM_Y, WORM_Z)
     h -= cx(4.5, xw - WALL - 1, xw + 1, WORM_Y, WORM_Z)
@@ -272,9 +283,9 @@ def m01_housing() -> Part:
 
 def m02_lid() -> Part:
     l = rbox(-HX / 2, HX / 2, -HY / 2, HY / 2, LID_Z0, LID_Z1, R_OUT)
-    l += cz(21.0, LID_Z1 - 0.01, BOSS_Z1, RA_X, RA_Y)
-    l -= cz(B6002[1] / 2, TOP_BRG_Z0, BOSS_Z1 + 1, RA_X, RA_Y)
-    l -= cz(14.0, LID_Z0 - 1, TOP_BRG_Z0 + 0.01, RA_X, RA_Y)
+    l += cz(21.0, LID_Z1 - 0.01, LID_BOSS_Z1, RA_X, RA_Y)
+    l -= cz(B6002[1] / 2, TOP_BRG_Z0 - TOP_FLOAT, LID_BOSS_Z1 + 1, RA_X, RA_Y)
+    l -= cz(14.0, LID_Z0 - 1, TOP_BRG_Z0 - TOP_FLOAT + 0.01, RA_X, RA_Y)
     for (x, y) in LID_SCREWS:
         l -= cz(1.7, LID_Z0 - 1, LID_Z1 + 1, x, y)
         l -= cz(2.9, LID_Z1 - 3.2, LID_Z1 + 1, x, y)
@@ -326,8 +337,10 @@ def m05_worm_carriage() -> Part:
     c = box(CAR_X0, CAR_X1, CAR_Y0, CAR_Y1, FLOOR, CAR_BASE_Z1)
     for (u0, u1) in UPRIGHTS:
         c += box(u0, u1, -28.5, -13.5, CAR_BASE_Z1 - 0.01, WORM_Z + 6.5)
-    c -= cx(B685[1] / 2, -40, 30, WORM_Y, WORM_Z)        # 685 seats, line-bored
-    c -= cz(1.5, FLOOR - 1, CAR_BASE_Z1 + 1, PIVOT_X, WORM_Y)
+    c -= cx(BRG_SHOULDER_R, -40, 30, WORM_Y, WORM_Z)     # 8.5 line bore
+    c -= cx(B685[1] / 2, BRG_X[0][0] - 1, BRG_X[0][1], WORM_Y, WORM_Z)   # 685 counterbores
+    c -= cx(B685[1] / 2, BRG_X[1][0], BRG_X[1][1] + 1, WORM_Y, WORM_Z)
+    c -= cz(PIVOT_HOLE_R, FLOOR - 1, CAR_BASE_Z1 + 1, PIVOT_X, WORM_Y)
     c -= cy(2.5, CAR_Y0 - 1, CAR_Y0 + 4, SPRING_X, SPRING_Z)
     return c
 
@@ -423,25 +436,51 @@ def tracker_parts() -> list["P"]:
         P("M07c", "Oldham hub, motor side", hub2, ALU2, "machined", "6061-T6"),
         # bought
         P("B01", "Worm wheel m0.5 100T", worm_wheel(), BRONZE, "bought"),
-        P("B02", "Worm m0.5 single start", on_x(worm(), RA_X - WORM_LEN / 2, WORM_Y, WORM_Z), STEEL, "bought"),
-        P("B03", "Worm shaft 5 mm", cx(2.5, -29, 31, WORM_Y, WORM_Z), STEEL, "bought"),
+        P("B02", "Worm m0.5 single start", on_x(worm(), WORM_X0, WORM_Y, WORM_Z), STEEL, "bought"),
+        P("B03", "Worm shaft 5 mm", cx(2.5, *WORM_SHAFT, WORM_Y, WORM_Z), STEEL, "bought"),
         P("B04", "6002-2RS bearing (bottom)", Pos(x, y, BOT_SEAT_Z0) * bearing_z(*B6002), BEARING, "bought"),
         P("B05", "6002-2RS bearing (top)", Pos(x, y, TOP_BRG_Z0) * bearing_z(*B6002), BEARING, "bought"),
         P("B06", "685-2RS bearing (left)", on_x(bearing_z(*B685), BRG_X[0][0], WORM_Y, WORM_Z), BEARING, "bought"),
         P("B07", "685-2RS bearing (right)", on_x(bearing_z(*B685), BRG_X[1][0], WORM_Y, WORM_Z), BEARING, "bought"),
         P("B08", "Pancake NEMA 17 (25 mm)",
           Pos(HX / 2, WORM_Y, WORM_Z) * Rot(0, -90, 0) * nema17(PANCAKE_L, 12.0), MOTOR, "bought"),
-        P("B09", "PTFE washer (below wheel)", tube_z(12, 7.6, SHOULDER_Z1, WHEEL_Z0, x, y), PTFE, "bought"),
-        P("B10", "PTFE washer (above wheel)", tube_z(12, 7.6, WHEEL_Z1, SPACER_Z0, x, y), PTFE, "bought"),
-        P("B11", "Thrust washer 15x19x1", tube_z(9.5, 7.6, BOSS_Z1, WASHER_Z1, x, y), STEEL, "bought"),
+        P("B09", "Clutch friction washer (below wheel)", tube_z(12, 7.6, SHOULDER_Z1, WHEEL_Z0, x, y), PTFE, "bought"),
+        P("B10", "Clutch friction washer (above wheel)", tube_z(12, 7.6, WHEEL_Z1, SPACER_Z0, x, y), PTFE, "bought"),
+        P("B11", "Thrust washer 15x19x1", tube_z(9.5, 7.6, LID_BOSS_Z1, WASHER_Z1, x, y), STEEL, "bought"),
         P("B12", "M14x1 slotted preload nut", preload_nut(), STEEL, "bought"),
-        P("B13", "Carriage pivot pin 3 mm", cz(1.5, FLOOR - 6, CAR_BASE_Z1, PIVOT_X, WORM_Y), STEEL, "bought"),
-        P("B14", "Mesh preload spring", on_y(spring_z(4.0, 0.5, 12.5, 6), -37.5, SPRING_X, SPRING_Z), SPRING, "bought"),
+        P("B13", "Pivot shoulder screw M3, 4x6 shoulder", pivot_screw(), STEEL, "bought"),
+        P("B14", "Mesh preload spring 0.6x3.4, 15 free", on_y(spring_z(4.0, 0.6, 12.5, 6), -37.5, SPRING_X, SPRING_Z), SPRING, "bought"),
         P("B15", "M5 preload set screw", cy(2.1, -HY / 2, -37.5, SPRING_X, SPRING_Z), STEEL, "bought"),
-        P("B16", "Cross pin 3x50", cy(1.5, y - 24.5, y + 24.5, x, CROSS_PIN_Z), STEEL, "bought"),
+        P("B16", "Drive pins 3x20.5 (2)", cy(1.5, y + DRIVE_PIN_R0, y + 24.6, x, CROSS_PIN_Z)
+          + cy(1.5, y - 24.6, y - DRIVE_PIN_R0, x, CROSS_PIN_Z), STEEL, "bought"),
+        P("B17", "Worm spacer, left 5x7", tube_x(3.5, 2.5, BRG_X[0][1], WORM_X0), STEEL, "bought"),
+        P("B18", "Worm spacer, right 5x7", tube_x(3.5, 2.5, WORM_X0 + WORM_LEN, BRG_X[1][0]), STEEL, "bought"),
+        P("B19", "Shaft collar 5 mm, stepped face", worm_collar(), STEEL, "bought"),
+        P("B20", "Shim washer 5x7x0.7", tube_x(3.5, 2.5, BRG_X[1][1], OLD_X0), STEEL, "bought"),
+        P("B21", "Internal circlip DIN 472-32", tube_z(CIRCLIP_R1, CIRCLIP_R0, BOSS_TOP, BOSS_TOP + CIRCLIP_T, x, y), STEEL, "bought"),
     ]
     parts += electronics()
     return parts
+
+
+def tube_x(ro, ri, x0, x1) -> Part:
+    return cx(ro, x0, x1, WORM_Y, WORM_Z) - cx(ri, x0 - 1, x1 + 1, WORM_Y, WORM_Z)
+
+
+def worm_collar() -> Part:
+    """Clamp collar on the worm shaft outside the left 685: a 0.5 mm, 7 mm step
+    presses the inner ring only; the 10 mm body carries the M3 set screw."""
+    x1 = BRG_X[0][0]
+    c = cx(3.5, x1 - 0.5, x1, WORM_Y, WORM_Z) + cx(5.0, WORM_SHAFT[0] + 0.5, x1 - 0.5, WORM_Y, WORM_Z)
+    return c - cx(2.5, WORM_SHAFT[0] - 1, x1 + 1, WORM_Y, WORM_Z)
+
+
+def pivot_screw() -> Part:
+    """M3 shoulder screw: thread into the floor, 4 mm shoulder through the
+    carriage, head 0.05 mm above it so the carriage swings freely."""
+    x, y = PIVOT_X, WORM_Y
+    return (cz(1.25, PIVOT_TAP_Z0, FLOOR, x, y) + cz(2.0, FLOOR, CAR_BASE_Z1 + 0.05, x, y)
+            + cz(3.0, CAR_BASE_Z1 + 0.05, CAR_BASE_Z1 + 2.5, x, y))
 
 
 def preload_nut() -> Part:

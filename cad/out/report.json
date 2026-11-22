@@ -54,8 +54,8 @@
       "kind": "machined",
       "material": "6061-T6",
       "frame": "tracker",
-      "volume_cm3": 150.67,
-      "mass_g_alu": 406.8
+      "volume_cm3": 151.7,
+      "mass_g_alu": 409.6
     },
     {
       "id": "M02",
@@ -63,8 +63,8 @@
       "kind": "machined",
       "material": "6061-T6",
       "frame": "tracker",
-      "volume_cm3": 59.33,
-      "mass_g_alu": 160.2
+      "volume_cm3": 59.27,
+      "mass_g_alu": 160.0
     },
     {
       "id": "M03",
@@ -108,8 +108,8 @@
       "kind": "machined",
       "material": "6061-T6",
       "frame": "tracker",
-      "volume_cm3": 8.3,
-      "mass_g_alu": 22.4
+      "volume_cm3": 9.25,
+      "mass_g_alu": 25.0
     },
     {
       "id": "M06",
@@ -171,8 +171,8 @@
       "kind": "bought",
       "material": "",
       "frame": "tracker",
-      "volume_cm3": 1.18,
-      "mass_g_alu": 3.2
+      "volume_cm3": 1.28,
+      "mass_g_alu": 3.4
     },
     {
       "id": "B04",
@@ -221,7 +221,7 @@
     },
     {
       "id": "B09",
-      "name": "PTFE washer (below wheel)",
+      "name": "Clutch friction washer (below wheel)",
       "kind": "bought",
       "material": "",
       "frame": "tracker",
@@ -230,7 +230,7 @@
     },
     {
       "id": "B10",
-      "name": "PTFE washer (above wheel)",
+      "name": "Clutch friction washer (above wheel)",
       "kind": "bought",
       "material": "",
       "frame": "tracker",
@@ -257,20 +257,20 @@
     },
     {
       "id": "B13",
-      "name": "Carriage pivot pin 3 mm",
+      "name": "Pivot shoulder screw M3, 4x6 shoulder",
       "kind": "bought",
       "material": "",
       "frame": "tracker",
-      "volume_cm3": 0.08,
-      "mass_g_alu": 0.2
+      "volume_cm3": 0.17,
+      "mass_g_alu": 0.5
     },
     {
       "id": "B14",
-      "name": "Mesh preload spring",
+      "name": "Mesh preload spring 0.6x3.4, 15 free",
       "kind": "bought",
       "material": "",
       "frame": "tracker",
-      "volume_cm3": 0.01,
+      "volume_cm3": 0.02,
       "mass_g_alu": 0.0
     },
     {
@@ -284,12 +284,57 @@
     },
     {
       "id": "B16",
-      "name": "Cross pin 3x50",
+      "name": "Drive pins 3x20.5 (2)",
       "kind": "bought",
       "material": "",
       "frame": "tracker",
-      "volume_cm3": 0.35,
-      "mass_g_alu": 0.9
+      "volume_cm3": 0.29,
+      "mass_g_alu": 0.8
+    },
+    {
+      "id": "B17",
+      "name": "Worm spacer, left 5x7",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.14,
+      "mass_g_alu": 0.4
+    },
+    {
+      "id": "B18",
+      "name": "Worm spacer, right 5x7",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.39,
+      "mass_g_alu": 1.1
+    },
+    {
+      "id": "B19",
+      "name": "Shaft collar 5 mm, stepped face",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.3,
+      "mass_g_alu": 0.8
+    },
+    {
+      "id": "B20",
+      "name": "Shim washer 5x7x0.7",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.01,
+      "mass_g_alu": 0.0
+    },
+    {
+      "id": "B21",
+      "name": "Internal circlip DIN 472-32",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.37,
+      "mass_g_alu": 1.0
     },
     {
       "id": "E01",

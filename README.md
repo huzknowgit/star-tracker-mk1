@@ -83,12 +83,29 @@ On synthetic photos with the camera 4.5° off-axis, it recovers the true error e
 | [`cad/out/phone_mount/`](cad/out/phone_mount) | STEP files and renders |
 | [`web-phone/`](web-phone) | Phone Polar Align: photo loading with EXIF un-rotation, tap-to-snap star marking, alignment maths, sample photos with a known answer |
 
+## Box tested part by part
+
+`cad/tests/test_box.py` runs 33 checks on the real CAD:
+
+- interference, mates and running clearances;
+- RA, worm and carriage motion sweeps;
+- axial retention;
+- hole walls and the sight line;
+- loads for a 2 kg payload.
+
+The first run found seven problems: the sight line blocked, the RA cartridge and carriage free to lift out, the worm with no axial location, the Oldham overloaded, the clutch slipping and the spring too weak. All seven are fixed, and all 33 checks now pass. Fusion's own interference check agrees.
+
+[`cad/out/box/PARTS.md`](cad/out/box/PARTS.md) has every part on its own: a STEP file, a render among its mates, and a sheet with fits and measured gaps. Details are in [`cad/README.md`](cad/README.md#box-tests-cadteststest_boxpy).
+
 ## Repository layout
 
 | Path | What |
 |---|---|
 | [`cad/star_tracker.py`](cad/star_tracker.py) | The whole model. Parameters at the top; builds, checks interference, exports STEP/STL |
 | [`cad/render.py`](cad/render.py) | VTK renders and section cuts |
+| [`cad/box_checks.py`](cad/box_checks.py), [`cad/tests/`](cad/tests) | Box motion groups, mates, sweeps, retention and load checks; pytest suite |
+| [`cad/box_parts.py`](cad/box_parts.py), [`cad/out/box/`](cad/out/box) | Every box part on its own: STEP, render, sheet |
+| [`fusion/TrackerBoxCheck/`](fusion/TrackerBoxCheck) | Fusion script: import, interference, RA sweep, joints |
 | [`cad/README.md`](cad/README.md) | Model notes, checks, and where it departs from the Rev C design page |
 | [`cad/out/step/`](cad/out/step) | One STEP per machined part (M01–M13), plus tracker and full assemblies |
 | [`cad/out/renders/`](cad/out/renders) | Preview images |

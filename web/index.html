@@ -181,15 +181,15 @@ const CH = [
     tryText: "<b>Try:</b> set the speed to real time. The worm turns once every 14.4 minutes." },
   { id: "carriage", n: 3, name: "No backlash",
     h: "Spring-loaded worm",
-    p: ["The worm and its two 685 bearings ride on a carriage that pivots on a 3 mm pin at one end. A small spring pushes the other end, so the worm always sits in the wheel teeth with the same pressure.",
+    p: ["The worm and its two 685 bearings ride on a carriage that pivots on an M3 shoulder screw at the motor end. A spring at the free end pushes it, so the worm always sits in the wheel teeth with the same pressure.",
         "That removes backlash: tracking starts the moment the motor moves, and the mesh stays tight as it wears. The Oldham coupler soaks up the tiny swing. The motion here is exaggerated 20×."],
-    facts: [["Pivot pin", "Ø3 mm"], ["Worm bearings", "2 × 685"], ["Preload", "M5 set screw"], ["Centre distance", "30 mm"]],
-    tryText: "<b>Try:</b> X-ray is on. Orbit underneath to see the pivot pin in the floor." },
+    facts: [["Pivot", "M3 shoulder screw"], ["Worm bearings", "2 × 685"], ["Preload", "M5 set screw"], ["Centre distance", "30 mm"]],
+    tryText: "<b>Try:</b> X-ray is on. Orbit underneath to see the pivot screw beside the coupler." },
   { id: "clutch", n: 4, name: "Clutch",
     h: "Clutch knob",
-    p: ["The wheel rides on a bronze bushing. The knob is a ring nut on the shaft: tightened, it clamps the top bearing race, a spacer sleeve and the wheel between PTFE washers against a shoulder, so the wheel drives the camera.",
+    p: ["The wheel rides on a bronze bushing. The knob is a ring nut on the shaft: tightened, it clamps the top bearing race, a spacer sleeve and the wheel between fibre friction washers against a shoulder, so the wheel drives the camera.",
         "Loosen it a quarter turn and you can swing the camera by hand to a new target while the worm stays engaged. Watch the wheel stay put while the camera swings."],
-    facts: [["Thread", "M15 × 1"], ["Bushing", "SAE 841 bronze"], ["Washers", "PTFE 0.5 mm"], ["Output", "3/8″-16 stud"]],
+    facts: [["Thread", "M15 × 1"], ["Bushing", "SAE 841 bronze"], ["Washers", "Fibre 0.5 mm"], ["Output", "3/8″-16 stud"]],
     tryText: "<b>Try:</b> keep X-ray on and watch the bronze wheel stay put." },
   { id: "altitude", n: 5, name: "Altitude axis",
     h: "Altitude: lead screw on trunnions",
@@ -569,7 +569,7 @@ function buildLabels() {
   label("Steel worm", tp(-7.5, -21, 35), ["drive"]);
   label("Bronze wheel, 100 teeth", tp(-28, 18, 32), ["drive", "clutch"]);
   label("RA shaft, Ø8 sight bore", tp(C.RA_X, C.RA_Y, 66), ["drive"]);
-  label("Pivot pin", tp(C.PIVOT_X, C.WORM_Y, 17), ["carriage"]);
+  label("Pivot screw", tp(C.PIVOT_X, C.WORM_Y, 17), ["carriage"]);
   label("Preload spring + set screw", tp(C.SPRING_X, -42.5, C.SPRING_Z), ["carriage"]);
   label("685 bearings on the carriage", tp(23.3, -21, 35.5), ["carriage"]);
   label("Clutch knob", tp(C.RA_X + 20, C.RA_Y, 64.5), ["clutch"]);

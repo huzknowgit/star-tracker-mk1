@@ -53,6 +53,18 @@ The cheap variant keeps only the rotating part. The Mk1 drive box screws onto yo
 | [`cad/out/lite/`](cad/out/lite) | STEP (bracket, caps, housing with taps, assemblies) and renders |
 | [`web-lite/`](web-lite) | **Tracker Mk1 Lite Explorer**: 3D model with a live view through the straw for practising alignment |
 
+### W1 manual polar wedge
+
+A hand-adjusted wedge for the Lite tracker. It replaces fiddling with a ball head. It reuses the hinge, trunnion and pivot geometry of the motorized wedge, with knobs instead of motors:
+
+- **Altitude:** a T8×2 lead screw is anchored in a lower trunnion. A Ø36 knurled knob carries a brass T8 nut and turns inside the upper trunnion, at the south end of the seat. That's 1.3–2.7° per turn across latitude 20–60°, and the screw holds itself.
+- **Azimuth:** two M6×0.75 ball-end thumbscrews push-push a solid lug 118 mm from the pivot. That's 0.36° per turn; snug both to lock.
+- **Tracker:** sits on the seat turned 90°, so the straw sight hangs off the west edge. The sight is raised 26 mm so your eye can reach it.
+
+The model passes interference checks at latitude 20/40/60° × azimuth ±8°. Files are in [`cad/wedge_manual.py`](cad/wedge_manual.py) and [`cad/out/wedge_manual/`](cad/out/wedge_manual).
+
+![W1 manual wedge](cad/out/wedge_manual/renders/01_W1_iso_lat40.png)
+
 ## Repository layout
 
 | Path | What |

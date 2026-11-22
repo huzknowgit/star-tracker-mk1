@@ -1,0 +1,81 @@
+{
+  "numbers": {
+    "alt": [
+      {
+        "lat": 20.0,
+        "deg_per_knob_turn": 1.34,
+        "arcmin_per_10th_turn": 8.0,
+        "knob_to_anchor_mm": 69.4
+      },
+      {
+        "lat": 30.0,
+        "deg_per_knob_turn": 1.37,
+        "arcmin_per_10th_turn": 8.2,
+        "knob_to_anchor_mm": 54.6
+      },
+      {
+        "lat": 40.0,
+        "deg_per_knob_turn": 1.47,
+        "arcmin_per_10th_turn": 8.8,
+        "knob_to_anchor_mm": 40.4
+      },
+      {
+        "lat": 50.0,
+        "deg_per_knob_turn": 1.76,
+        "arcmin_per_10th_turn": 10.6,
+        "knob_to_anchor_mm": 27.8
+      },
+      {
+        "lat": 60.0,
+        "deg_per_knob_turn": 2.71,
+        "arcmin_per_10th_turn": 16.2,
+        "knob_to_anchor_mm": 18.3
+      }
+    ],
+    "az_deg_per_turn": 0.364,
+    "az_arcmin_per_10th_turn": 2.2
+  },
+  "eye": [
+    {
+      "lat": 20.0,
+      "eye_xyz": [
+        9.1,
+        -56.5,
+        84.4
+      ],
+      "above_az_plate_mm": 57.9
+    },
+    {
+      "lat": 40.0,
+      "eye_xyz": [
+        23.8,
+        -56.5,
+        71.6
+      ],
+      "above_az_plate_mm": 45.1
+    },
+    {
+      "lat": 60.0,
+      "eye_xyz": [
+        33.1,
+        -56.5,
+        54.5
+      ],
+      "above_az_plate_mm": 28.0
+    }
+  ],
+  "checks": {
+    "static": [],
+    "sweep": {
+      "lat20_az-8": [],
+      "lat20_az+0": [],
+      "lat20_az+8": [],
+      "lat40_az-8": [],
+      "lat40_az+0": [],
+      "lat40_az+8": [],
+      "lat60_az-8": [],
+      "lat60_az+0": [],
+      "lat60_az+8": []
+    }
+  }
+}

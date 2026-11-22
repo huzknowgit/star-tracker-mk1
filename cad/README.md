@@ -110,3 +110,19 @@ The result goes to `fusion/out/fusion_report.json`. Fusion agrees independently:
 - The same total volume, 339.9 cm³.
 
 Fusion's 2.67 kg mass is that volume at steel density, because material assignment didn't apply. The 1.13 kg from `box_checks.py` uses real densities.
+
+## Shop drawings (`cad/drawings.py`)
+
+```powershell
+.venv\Scripts\python cad\drawings.py          # all machined box parts -> cad/out/drawings/
+.venv\Scripts\python cad\drawings.py M05      # one part
+```
+
+Each sheet is A3, third-angle projection, with ISO 2768-mK general tolerances. It is drawn from the same solids as the STEP files:
+
+- hidden-line projections and hatched sections cut from the real geometry, with centre marks on every hole;
+- dimensions read from the model's parameters;
+- hole tables measured from a datum corner, for M01, M02 and M05;
+- fits, thread callouts and machining notes from the part sheets in `cad/out/box/`.
+
+`Tracker_Mk1_box_drawings.pdf` holds all 11 sheets. Bought parts and the electronics have no drawings.

@@ -18,7 +18,7 @@ Oldham hub, motor side. Clamps on the 5 mm motor shaft.
 ## Fits and features
 
 - 5 H7 bore + M3 set screw
-- 1.3 mm slot across
+- Slot 3.0 wide x 1.2 deep across the face
 
 ## Mates (measured on the CAD)
 

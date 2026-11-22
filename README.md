@@ -105,6 +105,7 @@ The first run found seven problems: the sight line blocked, the RA cartridge and
 | [`cad/render.py`](cad/render.py) | VTK renders and section cuts |
 | [`cad/box_checks.py`](cad/box_checks.py), [`cad/tests/`](cad/tests) | Box motion groups, mates, sweeps, retention and load checks; pytest suite |
 | [`cad/box_parts.py`](cad/box_parts.py), [`cad/out/box/`](cad/out/box) | Every box part on its own: STEP, render, sheet |
+| [`cad/drawings.py`](cad/drawings.py), [`cad/out/drawings/`](cad/out/drawings) | Shop drawings for M01–M07c: A3 PDF/PNG per part plus one combined PDF |
 | [`fusion/TrackerBoxCheck/`](fusion/TrackerBoxCheck) | Fusion script: import, interference, RA sweep, joints |
 | [`cad/README.md`](cad/README.md) | Model notes, checks, and where it departs from the Rev C design page |
 | [`cad/out/step/`](cad/out/step) | One STEP per machined part (M01–M13), plus tracker and full assemblies |

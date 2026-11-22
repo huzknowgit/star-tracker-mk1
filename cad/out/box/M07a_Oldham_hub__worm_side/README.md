@@ -18,7 +18,7 @@ Oldham hub, worm side. Clamps on the worm shaft; slot along Y so the carriage ca
 ## Fits and features
 
 - 5 H7 bore + M3 set screw
-- 1.3 mm slot across
+- Slot 3.0 wide x 1.2 deep across the face
 
 ## Mates (measured on the CAD)
 

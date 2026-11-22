@@ -1,0 +1,602 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Phone Polar Align</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one mobile-first column of cards (setup, chart, photos, result, check).
+   Single deliberate night-vision look: red on sky-black, amber for Polaris, pale blue for the second star. */
+:root{
+  --sky:#07090e; --card:#0e1219; --card2:#131925; --line:#252c38; --fg:#e8e3da; --muted:#8e959f;
+  --red:#ff5547; --red-dim:#5b201b; --amber:#f0b35a; --blue:#8fb3ff; --good:#7fd6a3;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+body{background:var(--sky);color:var(--fg);font:15px/1.55 var(--f-body);margin:0}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:16px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+header{display:flex;flex-direction:column;gap:8px;padding-bottom:6px}
+.eyebrow{font:500 11px/1.2 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--red)}
+h1{margin:0;font:800 40px/1 var(--f-display);font-stretch:78%;letter-spacing:-.01em;text-wrap:balance}
+h2{margin:0;font:700 20px/1.15 var(--f-display);font-stretch:85%;text-wrap:balance}
+p{margin:0;max-width:66ch}
+.lede{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+details.card summary{cursor:pointer;font:700 18px/1.2 var(--f-display);font-stretch:85%;list-style:none}
+details.card summary::before{content:"+ ";color:var(--red)}
+details[open].card summary::before{content:"– "}
+ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+ol.steps li::marker{color:var(--red);font:600 12px var(--f-mono)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font:500 11px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+input[type=number],select,input[type=datetime-local]{background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:7px;height:38px;padding:0 10px;font:500 15px var(--f-mono);min-width:0;width:100%;box-sizing:border-box}
+input:focus-visible,select:focus-visible,button:focus-visible,.btn:focus-within{outline:2px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 14px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--fg);font:500 14px/1 var(--f-body)}
+.btn:hover{border-color:#3a4351;background:rgba(255,255,255,.06)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#170504;font-weight:600}
+.btn.small{height:32px;padding:0 10px;font-size:13px}
+.btn[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+.btn.k[aria-pressed="true"]{border-color:var(--blue);color:var(--blue)}
+.hint{font-size:13px;color:var(--muted)}
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.photo{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ph-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.ph-head b{font:600 14px var(--f-body)}
+.ph-time{font:400 12px var(--f-mono);color:var(--muted)}
+.chip{font:500 11px/1 var(--f-mono);padding:4px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.chip.ok{border-color:var(--good);color:var(--good)}
+.ph-img{width:100%;height:auto;display:block;border-radius:6px;cursor:crosshair;touch-action:manipulation;background:#000}
+.loupe-row{display:flex;gap:10px;align-items:flex-start}
+.loupe{width:132px;height:132px;border-radius:6px;border:1px solid var(--line);cursor:crosshair;flex:none;background:#000}
+.loupe-row .hint{flex:1;min-width:0}
+.result-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+.big{font:700 40px/1 var(--f-display);font-stretch:85%;font-variant-numeric:tabular-nums}
+.big.ok{color:var(--good)} .big.meh{color:var(--amber)} .big.bad{color:var(--red)}
+.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.move{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--card2);display:flex;flex-direction:column;gap:4px;min-width:0}
+.move dt{font:500 11px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.move dd{margin:0;font:600 22px/1.2 var(--f-display);font-stretch:88%;font-variant-numeric:tabular-nums}
+.move p{font-size:13.5px;color:var(--fg)}
+.qual{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font:400 12.5px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.qual dt{color:var(--muted)} .qual dd{margin:0}
+.warn{border-left:2px solid var(--amber);padding-left:10px;color:var(--amber);font-size:13.5px}
+.truth{border-left:2px solid var(--blue);padding-left:10px;color:var(--blue);font-size:13.5px}
+.plotwrap{display:flex;justify-content:center}
+svg text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+footer{color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<main class="wrap">
+  <header>
+    <span class="eyebrow">Tracker Mk1 Lite · W1 wedge · northern sky</span>
+    <h1>Phone Polar Align</h1>
+    <p class="lede">Your phone, in the cradle on the tracker's output plate, works as an electronic polar scope. Shoot a few photos while turning it about the RA axis, tap two stars, and get the knob turns.</p>
+  </header>
+
+  <details class="card" id="how">
+    <summary>How to shoot</summary>
+    <ol class="steps">
+      <li>Set the tracker up pointing roughly north (the straw gets you close). Put the phone in the cradle, rear camera up the axis.</li>
+      <li>Use the main camera in night mode with a 3-second timer so you don't shake it. Take a photo.</li>
+      <li>Loosen the clutch knob, turn the phone about a quarter turn, tighten, shoot again. Take 3–4 photos covering at least half a turn.</li>
+      <li>Load them below and tap <b>Polaris</b> in every photo and <b>Kochab</b> in at least one. Taps snap to the star.</li>
+      <li>Make the turns shown. Don't move the phone in the cradle, then shoot one check photo.</li>
+    </ol>
+    <p class="hint">Photos are shown the way the sensor saw them, so they may look rotated. That is on purpose: every photo has to share the same frame.</p>
+  </details>
+
+  <section class="card" aria-labelledby="h-setup">
+    <h2 id="h-setup">Your site</h2>
+    <div class="grid">
+      <label class="f" for="lat">Latitude (°N)<input type="number" id="lat" step="0.01" min="1" max="89" value="40"></label>
+      <label class="f" for="lon">Longitude (° east +)<input type="number" id="lon" step="0.01" min="-180" max="180" placeholder="-75.16"></label>
+      <label class="f" for="mount">Mount
+        <select id="mount"><option value="w1">W1 manual wedge</option><option value="ball">Ball head</option></select></label>
+      <label class="f" for="star2">Second star
+        <select id="star2"><option value="kochab">Kochab (β UMi), 16° away</option><option value="yildun">Yildun (δ UMi), 2.8° away</option></select></label>
+    </div>
+    <p class="hint">Longitude only sets which way is "up" on the sky; within a degree is plenty. It stays in this browser.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-chart">
+    <div class="row" style="justify-content:space-between"><h2 id="h-chart">Finding the stars</h2><span class="hint" id="chartTime"></span></div>
+    <p class="hint">The Little Dipper around the pole as you see it facing north right now, zenith up. Polaris is the bright one at the handle's tip; Kochab is the bright one at the far corner of the bowl.</p>
+    <div class="plotwrap"><svg id="chart" viewBox="-170 -170 340 340" width="340" height="340" role="img" aria-label="Finder chart of the Little Dipper around the north celestial pole"></svg></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-photos">
+    <div class="row" style="justify-content:space-between"><h2 id="h-photos">Calibration photos</h2><span class="hint" id="calCount">0 photos</span></div>
+    <div class="row">
+      <label class="btn primary">Add photos<input type="file" id="fileCal" accept="image/*" multiple hidden></label>
+      <button class="btn" id="sample" type="button">Try with sample photos</button>
+      <button class="btn" id="automark" type="button" hidden>Tap the stars for me</button>
+      <button class="btn" id="clearCal" type="button" hidden>Clear</button>
+    </div>
+    <div class="photos" id="calList"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-result" aria-live="polite">
+    <h2 id="h-result">Result</h2>
+    <div id="result"><p class="hint">Add at least 3 photos with Polaris tapped, and tap the second star in at least one.</p></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-check" id="checkCard" hidden>
+    <h2 id="h-check">Check photo</h2>
+    <p class="hint">After turning the knobs, shoot one more photo at any rotation without touching the phone in the cradle. Tap both stars.</p>
+    <div class="row">
+      <label class="btn primary">Add check photo<input type="file" id="fileChk" accept="image/*" hidden></label>
+      <button class="btn" id="simCheck" type="button" hidden>Simulate the turns + check photo</button>
+    </div>
+    <div class="photos" id="chkList"></div>
+    <div id="chkResult"></div>
+  </section>
+
+  <footer>Uses Polaris, Kochab and Yildun (J2000, precessed to the photo date) and assumes a normal rectilinear phone lens. The circle Polaris traces while the phone turns marks the RA axis, so the cradle needs no adjustment.</footer>
+</main>
+
+<script>
+(() => {
+"use strict";
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const $ = (id) => document.getElementById(id);
+
+// ---------------------------------------------------------------- catalogue (J2000, degrees)
+const CAT = {
+  polaris: { name: "Polaris", ra: 37.95456, dec: 89.26411, mag: 2.0 },
+  kochab:  { name: "Kochab",  ra: 222.67636, dec: 74.15550, mag: 2.1 },
+  yildun:  { name: "Yildun",  ra: 263.05413, dec: 86.58647, mag: 4.4 },
+  eps:     { name: "ε UMi",   ra: 251.49250, dec: 82.03725, mag: 4.2 },
+  zet:     { name: "ζ UMi",   ra: 236.01458, dec: 77.79444, mag: 4.3 },
+  eta:     { name: "η UMi",   ra: 244.37625, dec: 75.75528, mag: 4.95 },
+  pherkad: { name: "Pherkad", ra: 230.18208, dec: 71.83389, mag: 3.0 },
+};
+const DIPPER = [["polaris", "yildun"], ["yildun", "eps"], ["eps", "zet"], ["zet", "eta"], ["eta", "pherkad"], ["pherkad", "kochab"], ["kochab", "zet"]];
+// W1 wedge kinematics (cad/wedge_manual.py)
+const W1 = { PIN_X: -20, PIN_Z: 36.5, SEAT_T: 12, ALT_AX: 85, ALT_AZ: 10, NUT_D: 140, NUT_E: 21, LEAD: 2, THUMB_PITCH: 0.75, AZ_ARM: 118 };
+
+// ---------------------------------------------------------------- small linear algebra
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; };
+const neg = (a) => [-a[0], -a[1], -a[2]];
+const colsM = (a, b, c) => [[a[0], b[0], c[0]], [a[1], b[1], c[1]], [a[2], b[2], c[2]]];
+const mT = (A) => [[A[0][0], A[1][0], A[2][0]], [A[0][1], A[1][1], A[2][1]], [A[0][2], A[1][2], A[2][2]]];
+const mMul = (A, B) => A.map((r) => [0, 1, 2].map((j) => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+const mVec = (A, x) => [dot(A[0], x), dot(A[1], x), dot(A[2], x)];
+function rotAxis(axis, ang) {             // Rodrigues rotation matrix
+  const [x, y, z] = norm(axis), c = Math.cos(ang), s = Math.sin(ang), t = 1 - c;
+  return [[t * x * x + c, t * x * y - s * z, t * x * z + s * y], [t * x * y + s * z, t * y * y + c, t * y * z - s * x], [t * x * z - s * y, t * y * z + s * x, t * z * z + c]];
+}
+function jacobiMin(M) {                    // eigenvector of the smallest eigenvalue, symmetric 3x3
+  const A = M.map((r) => r.slice()), V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  for (let sweep = 0; sweep < 60; sweep++) {
+    let off = 0; for (let p = 0; p < 3; p++) for (let q = p + 1; q < 3; q++) off += A[p][q] * A[p][q];
+    if (off < 1e-30) break;
+    for (let p = 0; p < 3; p++) for (let q = p + 1; q < 3; q++) {
+      if (Math.abs(A[p][q]) < 1e-30) continue;
+      const th = (A[q][q] - A[p][p]) / (2 * A[p][q]);
+      const t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < 3; k++) { const akp = A[k][p], akq = A[k][q]; A[k][p] = c * akp - s * akq; A[k][q] = s * akp + c * akq; }
+      for (let k = 0; k < 3; k++) { const apk = A[p][k], aqk = A[q][k]; A[p][k] = c * apk - s * aqk; A[q][k] = s * apk + c * aqk; }
+      for (let k = 0; k < 3; k++) { const vkp = V[k][p], vkq = V[k][q]; V[k][p] = c * vkp - s * vkq; V[k][q] = s * vkp + c * vkq; }
+    }
+  }
+  let m = 0; for (let i = 1; i < 3; i++) if (A[i][i] < A[m][m]) m = i;
+  return norm([V[0][m], V[1][m], V[2][m]]);
+}
+
+// ---------------------------------------------------------------- astronomy
+const julian = (ms) => ms / 86400000 + 2440587.5;
+function starVec(key, jd) {                // unit vector, mean equator & equinox of date (IAU 1976 precession)
+  const s = CAT[key], ra = s.ra * D2R, dec = s.dec * D2R;
+  const T = (jd - 2451545.0) / 36525, as = D2R / 3600;
+  const zeta = (2306.2181 * T + 0.30188 * T * T + 0.017998 * T ** 3) * as;
+  const z = (2306.2181 * T + 1.09468 * T * T + 0.018203 * T ** 3) * as;
+  const th = (2004.3109 * T - 0.42665 * T * T - 0.041833 * T ** 3) * as;
+  const A = Math.cos(dec) * Math.sin(ra + zeta);
+  const B = Math.cos(th) * Math.cos(dec) * Math.cos(ra + zeta) - Math.sin(th) * Math.sin(dec);
+  const C = Math.sin(th) * Math.cos(dec) * Math.cos(ra + zeta) + Math.cos(th) * Math.sin(dec);
+  const ra2 = Math.atan2(A, B) + z, dec2 = Math.atan2(C, Math.hypot(A, B));
+  return [Math.cos(dec2) * Math.cos(ra2), Math.cos(dec2) * Math.sin(ra2), Math.sin(dec2)];
+}
+function lstRad(jd, lonDeg) {
+  const d = jd - 2451545.0, T = d / 36525;
+  const g = 280.46061837 + 360.98564736629 * d + 0.000387933 * T * T - T * T * T / 38710000;
+  return ((((g + lonDeg) % 360) + 360) % 360) * D2R;
+}
+const upEast = (L) => ({ up: [Math.cos(L), Math.sin(L)], east: [-Math.sin(L), Math.cos(L)] });
+
+// W1: degrees of latitude per knob turn, from the trunnion geometry
+function screwS(lat) {
+  const th = (90 - lat) * D2R, u = [Math.cos(th), Math.sin(th)], n = [-Math.sin(th), Math.cos(th)];
+  const ax = W1.PIN_X + W1.ALT_AX, az = W1.PIN_Z + W1.ALT_AZ, off = W1.SEAT_T / 2 + W1.NUT_E;
+  return Math.hypot(W1.PIN_X + W1.NUT_D * u[0] - off * n[0] - ax, W1.PIN_Z + W1.NUT_D * u[1] - off * n[1] - az);
+}
+const degPerKnobTurn = (lat) => W1.LEAD / Math.abs((screwS(lat + 0.01) - screwS(lat)) / 0.01);
+const degPerThumbTurn = W1.THUMB_PITCH / W1.AZ_ARM * R2D;
+
+// ---------------------------------------------------------------- settings
+const S = { cal: [], chk: [], sample: null, last: null };
+function settings() {
+  return { lat: +$("lat").value || 40, lon: $("lon").value === "" ? null : +$("lon").value, mount: $("mount").value, star2: $("star2").value };
+}
+function saveSettings() { try { localStorage.setItem("ppa", JSON.stringify(settings())); } catch (e) {} }
+function loadSettings() {
+  try { const s = JSON.parse(localStorage.getItem("ppa") || "null"); if (!s) return;
+    $("lat").value = s.lat; if (s.lon != null) $("lon").value = s.lon; $("mount").value = s.mount || "w1"; $("star2").value = s.star2 || "kochab"; } catch (e) {}
+}
+
+// ---------------------------------------------------------------- EXIF (orientation, time, 35 mm focal)
+function readExif(buf) {
+  const d = new DataView(buf), out = {};
+  if (d.byteLength < 4 || d.getUint16(0) !== 0xffd8) return out;
+  let p = 2;
+  while (p + 4 < d.byteLength) {
+    const mk = d.getUint16(p), len = d.getUint16(p + 2);
+    if (mk === 0xffe1 && d.getUint32(p + 4) === 0x45786966) {
+      const t = p + 10, le = d.getUint16(t) === 0x4949, g16 = (o) => d.getUint16(t + o, le), g32 = (o) => d.getUint32(t + o, le);
+      const str = (o, n) => { let s = ""; for (let i = 0; i < n; i++) { const c = d.getUint8(t + o + i); if (!c) break; s += String.fromCharCode(c); } return s; };
+      const ifd = (o, cb) => { const n = g16(o); for (let i = 0; i < n; i++) { const e = o + 2 + i * 12; cb(g16(e), g16(e + 2), g32(e + 4), e + 8); } };
+      let exifPtr = 0;
+      ifd(g32(4), (tag, type, cnt, vo) => { if (tag === 0x0112) out.orientation = g16(vo); if (tag === 0x8769) exifPtr = g32(vo); });
+      if (exifPtr) ifd(exifPtr, (tag, type, cnt, vo) => {
+        if (tag === 0x9003) out.dateTime = str(g32(vo), 19);
+        if (tag === 0x9011) out.offset = str(cnt > 4 ? g32(vo) : vo - 0, 6);
+        if (tag === 0xa405) out.f35 = g16(vo);
+        if (tag === 0xa002) out.pxW = type === 3 ? g16(vo) : g32(vo);
+        if (tag === 0xa003) out.pxH = type === 3 ? g16(vo) : g32(vo);
+      });
+      return out;
+    }
+    if (mk === 0xffda) break;
+    p += 2 + len;
+  }
+  return out;
+}
+function exifTime(ex, fallbackMs) {
+  if (!ex.dateTime) return fallbackMs;
+  const m = ex.dateTime.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/); if (!m) return fallbackMs;
+  if (ex.offset && /^[+-]\d\d:\d\d$/.test(ex.offset)) return Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${ex.offset}`);
+  return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime();
+}
+async function loadPhoto(file) {
+  const buf = await file.arrayBuffer(), ex = readExif(buf);
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("This file could not be read as an image.")); i.src = url; });
+  let o = ex.orientation || 1;
+  const W = img.naturalWidth, H = img.naturalHeight;
+  // modern browsers draw EXIF-rotated; undo it so every photo shares the raw sensor frame
+  if ((o === 6 || o === 8) && ex.pxW && ex.pxH && ex.pxW > ex.pxH === W > H) o = 1;   // this browser did not rotate
+  const rot = o === 6 || o === 8, rw = rot ? H : W, rh = rot ? W : H;
+  const k = Math.min(1, 2400 / Math.max(rw, rh));
+  const c = document.createElement("canvas"); c.width = Math.round(rw * k); c.height = Math.round(rh * k);
+  const x = c.getContext("2d", { willReadFrequently: true });
+  if (o === 6) x.setTransform(0, -k, k, 0, 0, W * k);
+  else if (o === 8) x.setTransform(0, k, -k, 0, H * k, 0);
+  else if (o === 3) x.setTransform(-k, 0, 0, -k, W * k, H * k);
+  else x.setTransform(k, 0, 0, k, 0, 0);
+  x.drawImage(img, 0, 0);
+  URL.revokeObjectURL(url);
+  return { canvas: c, w: c.width, h: c.height, time: exifTime(ex, file.lastModified || Date.now()), f35: ex.f35 || null,
+           name: file.name, P: null, K: null, tool: "P", note: ex.orientation ? "" : "No orientation tag: keep the phone's camera app from rotating photos." };
+}
+
+// ---------------------------------------------------------------- star snapping
+function snap(ph, x, y, r = 14) {
+  const x0 = Math.max(0, Math.round(x - r)), y0 = Math.max(0, Math.round(y - r));
+  const w = Math.min(ph.w - x0, 2 * r + 1), h = Math.min(ph.h - y0, 2 * r + 1);
+  if (w < 3 || h < 3) return { x, y };
+  const d = ph.canvas.getContext("2d", { willReadFrequently: true }).getImageData(x0, y0, w, h).data;
+  const lum = new Float32Array(w * h); let mx = -1, mi = 0;
+  for (let i = 0; i < w * h; i++) { const l = 0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2]; lum[i] = l; if (l > mx) { mx = l; mi = i; } }
+  const sorted = Array.from(lum).sort((a, b) => a - b), bg = sorted[Math.floor(sorted.length / 2)];
+  const thr = bg + (mx - bg) * 0.35, cx = mi % w, cy = Math.floor(mi / w);
+  let sw = 0, sx = 0, sy = 0;
+  for (let yy = Math.max(0, cy - 9); yy <= Math.min(h - 1, cy + 9); yy++)
+    for (let xx = Math.max(0, cx - 9); xx <= Math.min(w - 1, cx + 9); xx++) {
+      const v = lum[yy * w + xx] - thr; if (v > 0) { sw += v; sx += v * xx; sy += v * yy; }
+    }
+  return sw > 0 ? { x: x0 + sx / sw, y: y0 + sy / sw } : { x, y };
+}
+
+// ---------------------------------------------------------------- analysis
+const unproject = (pt, f, ph) => norm([(pt.x - ph.w / 2) / f, (pt.y - ph.h / 2) / f, 1]);
+function solveF(ph, sP, sK) {
+  const target = Math.acos(Math.min(1, dot(sP, sK)));
+  let lo = 0.1 * Math.max(ph.w, ph.h), hi = 12 * Math.max(ph.w, ph.h);
+  const g = (f) => Math.acos(Math.min(1, dot(unproject(ph.P, f, ph), unproject(ph.K, f, ph)))) - target;
+  if (g(lo) < 0 || g(hi) > 0) return null;
+  for (let i = 0; i < 70; i++) { const m = (lo + hi) / 2; if (g(m) > 0) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+function triad(s1, s2, c1, c2) {             // rotation sky -> camera
+  const ts2 = norm(cross(s1, s2)), tc2 = norm(cross(c1, c2));
+  return mMul(colsM(c1, tc2, cross(c1, tc2)), mT(colsM(s1, ts2, cross(s1, ts2))));
+}
+const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+function poseError(ph, nCam, f, st, star2) {  // where the RA axis points, relative to the pole, for one photo
+  const jd = julian(ph.time), sP = starVec("polaris", jd), sK = starVec(star2, jd);
+  const R = triad(sP, sK, unproject(ph.P, f, ph), unproject(ph.K, f, ph));
+  const nSky = mVec(mT(R), nCam);
+  const d = [-nSky[0] / nSky[2], -nSky[1] / nSky[2]];          // pole minus axis, tangent plane (rad)
+  const { up, east } = upEast(lstRad(jd, st.lon ?? 0));
+  return { alt: (d[0] * up[0] + d[1] * up[1]) * R2D, east: (d[0] * east[0] + d[1] * east[1]) * R2D, total: Math.acos(Math.min(1, nSky[2])) * R2D };
+}
+function calibrate(st) {
+  const P = S.cal.filter((p) => p.P);
+  if (P.length < 3) return { msg: `Tap Polaris in ${3 - P.length} more photo${P.length === 2 ? "" : "s"}.` };
+  const withK = P.filter((p) => p.K);
+  const fs = withK.map((p) => solveF(p, starVec("polaris", julian(p.time)), starVec(st.star2, julian(p.time)))).filter(Boolean);
+  let f = fs.length ? median(fs) : null, fNote = "from the two stars";
+  if (!f && P[0].f35) { f = P[0].f35 / 43.2666 * Math.hypot(P[0].w, P[0].h); fNote = "from the photo's lens data"; }
+  if (!f) return { msg: `Tap ${CAT[st.star2].name} in at least one photo.` };
+  const vs = P.map((p) => unproject(p.P, f, p));
+  const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) {
+    const d = sub(vs[i], vs[j]); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) M[a][b] += d[a] * d[b];
+  }
+  let n = jacobiMin(M); if (n[2] < 0) n = neg(n);
+  const cone = vs.map((x) => Math.acos(Math.min(1, dot(x, n))) * R2D);
+  const mean = cone.reduce((a, b) => a + b, 0) / cone.length;
+  const rms = Math.sqrt(cone.reduce((a, b) => a + (b - mean) ** 2, 0) / cone.length) * 60;
+  // how far round the phone was turned
+  const ref = Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], e1 = norm(cross(n, ref)), e2 = cross(n, e1);
+  const angs = vs.map((x) => Math.atan2(dot(x, e2), dot(x, e1)) * R2D).sort((a, b) => a - b);
+  let gap = 360 - (angs[angs.length - 1] - angs[0]); for (let i = 1; i < angs.length; i++) gap = Math.max(gap, angs[i] - angs[i - 1]);
+  const spread = 360 - gap;
+  if (!withK.length) return { msg: `Tap ${CAT[st.star2].name} in at least one photo.` };
+  const errs = withK.map((p) => poseError(p, n, f, st, st.star2));
+  const avg = (k) => errs.reduce((a, e) => a + e[k], 0) / errs.length;
+  const fEq = f * 43.2666 / Math.hypot(P[0].w, P[0].h);
+  return { n, f, fNote, fEq, rms, spread, count: P.length, alt: avg("alt"), east: avg("east"), total: avg("total") };
+}
+
+// ---------------------------------------------------------------- output
+const fmtArc = (deg) => { const m = Math.abs(deg) * 60; return m < 60 ? `${m.toFixed(m < 10 ? 1 : 0)}′` : `${(Math.abs(deg)).toFixed(2)}°`; };
+const cls = (deg) => (deg * 60 < 5 ? "ok" : deg * 60 < 15 ? "meh" : "bad");
+function moves(r, st) {
+  const lat = st.lat, raise = r.alt >= 0, eastward = r.east >= 0, azH = r.east / Math.cos(lat * D2R);
+  let html = `<div class="moves">`;
+  html += `<dl class="move"><dt>Altitude</dt><dd>${raise ? "Raise" : "Lower"} ${fmtArc(r.alt)}</dd>`;
+  if (st.mount === "w1") { const t = Math.abs(r.alt) / degPerKnobTurn(lat);
+    html += `<p>Turn the altitude knob <b>${t.toFixed(2)} turn${t >= 1.995 ? "s" : ""}</b> so it walks ${raise ? "down the screw toward the base" : "up the screw toward the seat"}.</p>`; }
+  else html += `<p>Tilt the ball head ${raise ? "up" : "down"} by ${Math.abs(r.alt).toFixed(2)}°.</p>`;
+  html += `</dl><dl class="move"><dt>Azimuth</dt><dd>Move ${eastward ? "east" : "west"} ${fmtArc(r.east)}</dd>`;
+  if (st.mount === "w1") { const t = Math.abs(azH) / degPerThumbTurn;
+    html += `<p>Back off the <b>${eastward ? "west" : "east"}</b> thumbscrew <b>${t.toFixed(2)} turns</b>, then screw in the <b>${eastward ? "east" : "west"}</b> one by the same.</p>`; }
+  else html += `<p>Swing the ball head ${eastward ? "east" : "west"} by ${Math.abs(azH).toFixed(2)}° (on the horizon).</p>`;
+  return html + `</dl></div>`;
+}
+function plot(r) {
+  const lim = Math.max(10, Math.ceil(Math.max(Math.abs(r.alt), Math.abs(r.east)) * 60 / 10) * 10 * 1.15), k = 120 / lim;
+  const rings = [5, 10, 30, 60, 120, 240].filter((m) => m < lim);
+  const ax = -r.east * 60 * k, ay = -r.alt * 60 * k;         // axis = pole minus the correction (screen: east right, up up)
+  let s = `<svg viewBox="-150 -150 300 300" width="300" height="300" role="img" aria-label="Where the RA axis points relative to the celestial pole">`;
+  for (const m of rings) s += `<circle cx="0" cy="0" r="${m * k}" fill="none" stroke="#252c38"/><text x="${m * k * 0.7 + 3}" y="${-m * k * 0.7 - 3}">${m}′</text>`;
+  s += `<line x1="-140" y1="0" x2="140" y2="0" stroke="#252c38"/><line x1="0" y1="-140" x2="0" y2="140" stroke="#252c38"/>`;
+  s += `<text x="0" y="-136" text-anchor="middle">zenith ↑</text><text x="136" y="4" text-anchor="end">east →</text>`;
+  s += `<line x1="${ax}" y1="${-ay}" x2="0" y2="0" stroke="#ff5547" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  s += `<circle cx="0" cy="0" r="6" fill="none" stroke="#f0b35a" stroke-width="2"/><text x="9" y="16" style="fill:#f0b35a">pole</text>`;
+  s += `<path d="M${ax - 8} ${-ay}H${ax + 8}M${ax} ${-ay - 8}V${-ay + 8}" stroke="#ff5547" stroke-width="2.4"/><text x="${ax + 10}" y="${-ay - 8}" style="fill:#ff5547">RA axis</text>`;
+  return s + `</svg>`;
+}
+function render() {
+  const st = settings(), el = $("result");
+  $("calCount").textContent = `${S.cal.length} photo${S.cal.length === 1 ? "" : "s"}`;
+  $("automark").hidden = !S.sample; $("clearCal").hidden = !S.cal.length;
+  const r = calibrate(st);
+  S.last = r.n ? r : null;
+  $("checkCard").hidden = !S.last;
+  $("simCheck").hidden = !(S.last && S.sample);
+  if (!r.n) { el.innerHTML = `<p class="hint">${r.msg}</p>`; return; }
+  let html = `<div class="result-head"><span class="big ${cls(r.total)}">${fmtArc(r.total)}</span><span class="hint">polar alignment error now</span></div>`;
+  if (st.lon == null) html += `<p class="warn">Enter your longitude above. Until then "up" may point the wrong way.</p>`;
+  html += moves(r, st) + `<div class="plotwrap">${plot(r)}</div>`;
+  html += `<dl class="qual"><dt>Photos used</dt><dd>${r.count}, turned through ${r.spread.toFixed(0)}°</dd><dt>Circle fit</dt><dd>${r.rms.toFixed(2)}′ rms</dd>` +
+          `<dt>Lens</dt><dd>${r.fEq.toFixed(0)} mm equivalent, ${r.fNote}</dd></dl>`;
+  if (r.spread < 120) html += `<p class="warn">The photos only cover ${r.spread.toFixed(0)}° of rotation. Turn the phone further between shots for a firmer answer.</p>`;
+  if (r.rms > 3) html += `<p class="warn">Polaris doesn't sit on a clean circle (${r.rms.toFixed(1)}′). Check the taps, and that the phone didn't shift in the cradle.</p>`;
+  if (r.fEq < 12 || r.fEq > 120) html += `<p class="warn">The lens works out at ${r.fEq.toFixed(0)} mm, which is unusual for a phone. Check you tapped ${CAT[st.star2].name} and not a neighbour.</p>`;
+  if (S.sample) html += `<p class="truth">Sample truth: ${S.sample.alt >= 0 ? "raise" : "lower"} ${fmtArc(S.sample.alt)}, move ${S.sample.east >= 0 ? "east" : "west"} ${fmtArc(S.sample.east)}, total ${fmtArc(Math.hypot(S.sample.alt, S.sample.east))}.</p>`;
+  el.innerHTML = html;
+  renderCheck();
+}
+function renderCheck() {
+  const st = settings(), el = $("chkResult");
+  if (!S.last || !S.chk.length) { el.innerHTML = ""; return; }
+  const ph = S.chk[S.chk.length - 1];
+  if (!ph.P || !ph.K) { el.innerHTML = `<p class="hint">Tap Polaris and ${CAT[st.star2].name} in the check photo.</p>`; return; }
+  const e = poseError(ph, S.last.n, S.last.f, st, st.star2);
+  el.innerHTML = `<div class="result-head"><span class="big ${cls(e.total)}">${fmtArc(e.total)}</span><span class="hint">after your turns</span></div>` +
+    (e.total * 60 < 5 ? `<p>Aligned. Swap the phone for the camera and start tracking.</p>` : moves(e, st));
+}
+
+// ---------------------------------------------------------------- photo cards
+function addCard(ph, list, container, idx, label) {
+  const card = document.createElement("div"); card.className = "photo";
+  const s2 = CAT[settings().star2].name;
+  card.innerHTML = `<div class="ph-head"><b>${label}</b><span class="ph-time">${new Date(ph.time).toLocaleString()}</span>
+      <span class="row" style="gap:6px"><span class="chip cp">Polaris –</span><span class="chip ck">${s2} –</span></span>
+      <button class="btn small rm" type="button">Remove</button></div>
+    <div class="row" role="group" aria-label="Which star to tap">
+      <button class="btn small tp" type="button" aria-pressed="true">Tap Polaris</button>
+      <button class="btn small k tk" type="button" aria-pressed="false">Tap ${s2}</button></div>
+    <canvas class="ph-img"></canvas>
+    <div class="loupe-row"><canvas class="loupe" width="264" height="264"></canvas>
+      <p class="hint">Close-up of the last tap. Tap here to nudge the marker; it snaps to the star's centre.${ph.note ? "<br>" + ph.note : ""}</p></div>`;
+  container.appendChild(card);
+  const cv = card.querySelector(".ph-img"), lp = card.querySelector(".loupe");
+  const tp = card.querySelector(".tp"), tk = card.querySelector(".tk");
+  const setTool = (t) => { ph.tool = t; tp.setAttribute("aria-pressed", String(t === "P")); tk.setAttribute("aria-pressed", String(t === "K")); };
+  tp.onclick = () => setTool("P"); tk.onclick = () => setTool("K");
+  card.querySelector(".rm").onclick = () => { list.splice(list.indexOf(ph), 1); rebuild(); };
+  const draw = () => {
+    const W = cv.clientWidth || 360, dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(W * ph.h / ph.w * dpr);
+    const x = cv.getContext("2d"); x.filter = "brightness(1.7) contrast(1.35)"; x.drawImage(ph.canvas, 0, 0, cv.width, cv.height); x.filter = "none";
+    const k = cv.width / ph.w;
+    const mark = (pt, col) => { if (!pt) return; x.strokeStyle = col; x.lineWidth = 2 * dpr; x.beginPath(); x.arc(pt.x * k, pt.y * k, 11 * dpr, 0, 7); x.stroke(); };
+    mark(ph.P, "#f0b35a"); mark(ph.K, "#8fb3ff");
+    const last = ph.tool === "K" ? ph.K || ph.P : ph.P || ph.K;
+    const lx = lp.getContext("2d"); lx.fillStyle = "#000"; lx.fillRect(0, 0, 264, 264);
+    if (last) {
+      lx.imageSmoothingEnabled = false; lx.filter = "brightness(1.7) contrast(1.35)";
+      lx.drawImage(ph.canvas, last.x - 22, last.y - 22, 44, 44, 0, 0, 264, 264); lx.filter = "none";
+      const lk = 264 / 44, dm = (pt, col) => { if (!pt) return; lx.strokeStyle = col; lx.lineWidth = 2; lx.beginPath(); lx.arc((pt.x - last.x + 22) * lk, (pt.y - last.y + 22) * lk, 16, 0, 7); lx.stroke(); };
+      dm(ph.P, "#f0b35a"); dm(ph.K, "#8fb3ff");
+    }
+    card.querySelector(".cp").className = "chip cp" + (ph.P ? " ok" : ""); card.querySelector(".cp").textContent = "Polaris " + (ph.P ? "✓" : "–");
+    card.querySelector(".ck").className = "chip ck" + (ph.K ? " ok" : ""); card.querySelector(".ck").textContent = s2 + " " + (ph.K ? "✓" : "–");
+  };
+  ph.redraw = draw;
+  cv.addEventListener("click", (e) => {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * ph.w / r.width, y = (e.clientY - r.top) * ph.h / r.height;
+    ph[ph.tool] = snap(ph, x, y, Math.round(Math.max(14, 16 * ph.w / r.width)));   // ~16 screen px of finger slack
+    if (ph.tool === "P" && !ph.K) setTool("K");
+    draw(); render();
+  });
+  lp.addEventListener("click", (e) => {
+    const last = ph.tool === "K" ? ph.K : ph.P; if (!last) return;
+    const r = lp.getBoundingClientRect(), x = last.x - 22 + (e.clientX - r.left) / r.width * 44, y = last.y - 22 + (e.clientY - r.top) / r.height * 44;
+    ph[ph.tool] = snap(ph, x, y, 5); draw(); render();
+  });
+  requestAnimationFrame(draw);
+}
+function rebuild() {
+  $("calList").innerHTML = ""; $("chkList").innerHTML = "";
+  S.cal.forEach((p, i) => addCard(p, S.cal, $("calList"), i, `Photo ${i + 1}`));
+  S.chk.forEach((p, i) => addCard(p, S.chk, $("chkList"), i, `Check ${i + 1}`));
+  render();
+}
+addEventListener("resize", () => [...S.cal, ...S.chk].forEach((p) => p.redraw && p.redraw()));
+
+async function addFiles(files, list) {
+  for (const f of files) {
+    try { list.push(await loadPhoto(f)); }
+    catch (e) { $("result").insertAdjacentHTML("afterbegin", `<p class="warn">${f.name}: ${e.message}</p>`); }
+  }
+  if (list === S.cal) S.sample = null;
+  rebuild();
+}
+
+// ---------------------------------------------------------------- finder chart
+function chart() {
+  const st = settings(), now = Date.now(), jd = julian(now), { up, east } = upEast(lstRad(jd, st.lon ?? 0));
+  const k = 9.2, pos = {};                      // px per degree
+  for (const key in CAT) {
+    const s = starVec(key, jd), q = [s[0] / s[2] * R2D, s[1] / s[2] * R2D];
+    pos[key] = [(q[0] * east[0] + q[1] * east[1]) * k, -(q[0] * up[0] + q[1] * up[1]) * k];
+  }
+  let svg = `<circle r="164" fill="#0b0f17" stroke="#252c38"/>`;
+  for (const [a, b] of DIPPER) svg += `<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="#3a4351" stroke-width="1.2"/>`;
+  svg += `<path d="M-6 0H6M0 -6V6" stroke="#ff5547" stroke-width="1.4"/><text x="8" y="14" style="fill:#ff5547">pole</text>`;
+  for (const key in CAT) {
+    const [x, y] = pos[key], m = CAT[key].mag, r = Math.max(1.4, 6.2 - m * 1.05);
+    const col = key === "polaris" ? "#f0b35a" : key === st.star2 ? "#8fb3ff" : "#d8d2c6";
+    svg += `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`;
+    if (["polaris", "kochab", "yildun", "pherkad"].includes(key)) svg += `<text x="${x + r + 3}" y="${y + 4}" style="fill:${col}">${CAT[key].name}</text>`;
+  }
+  svg += `<text x="0" y="-150" text-anchor="middle">zenith ↑</text><text x="150" y="4" text-anchor="end">east →</text>`;
+  $("chart").innerHTML = svg;
+  $("chartTime").textContent = st.lon == null ? "set longitude for the right rotation" : new Date(now).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+// ---------------------------------------------------------------- sample photos (synthetic, known answer)
+function renderPhoto(cam, jd, truthKey) {
+  const W = 2400, H = 1800, f = 1750, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  const g = x.createRadialGradient(W / 2, H * 0.9, 100, W / 2, H / 2, W * 0.8); g.addColorStop(0, "#1b1d24"); g.addColorStop(1, "#06070b");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const id = x.getImageData(0, 0, W, H), d = id.data;
+  let seed = 3 + Math.floor(jd * 1e5) % 1000; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 10; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  const px = {};
+  const blob = (u, v, mag, tint) => {
+    const amp = 255 * Math.min(4, Math.pow(10, -0.4 * (mag - 2.2))), sg = 1.7 + Math.max(0, 3 - mag) * 0.5;
+    for (let yy = Math.floor(v - 9); yy <= v + 9; yy++) for (let xx = Math.floor(u - 9); xx <= u + 9; xx++) {
+      if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+      const a = amp * Math.exp(-((xx - u) ** 2 + (yy - v) ** 2) / (2 * sg * sg)), i = (yy * W + xx) * 4;
+      d[i] = Math.min(255, d[i] + a * tint[0]); d[i + 1] = Math.min(255, d[i + 1] + a * tint[1]); d[i + 2] = Math.min(255, d[i + 2] + a * tint[2]);
+    }
+  };
+  const proj = (s) => { const cc = mVec(cam, s); return cc[2] > 0.2 ? [W / 2 + f * cc[0] / cc[2], H / 2 + f * cc[1] / cc[2]] : null; };
+  let fs = 11; const frnd = () => (fs = (fs * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < 260; i++) {                 // fixed faint field stars
+    const dec = (55 + 35 * frnd()) * D2R, ra = frnd() * 2 * Math.PI, s = [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)];
+    const p = proj(s); if (p) blob(p[0], p[1], 5.2 + 2 * frnd(), [1, 1, 1]);
+  }
+  for (const key in CAT) {
+    const p = proj(starVec(key, jd)); if (!p) continue;
+    blob(p[0], p[1], CAT[key].mag, key === "kochab" ? [1, 0.85, 0.7] : [1, 0.98, 0.93]); px[key] = { x: p[0], y: p[1] };
+  }
+  x.putImageData(id, 0, 0);
+  return { canvas: c, w: W, h: H, px };
+}
+function samplePhotos() {
+  const st = settings(), lon = st.lon ?? -75, lat = st.lat, t0 = Date.now() - 6 * 60000;
+  const truth = { alt: 0.74, east: -0.41 };      // pole minus axis: raise 44', move west 25'
+  const jd0 = julian(t0), L0 = lstRad(jd0, lon), ue = upEast(L0);
+  const d = [truth.alt * ue.up[0] + truth.east * ue.east[0], truth.alt * ue.up[1] + truth.east * ue.east[1]].map((v) => v * D2R);
+  const axis0 = norm([-d[0], -d[1], 1]);          // axis in the RA frame at t0
+  const tilt = rotAxis(cross(axis0, [1, 0, 0]), 4.5 * D2R);
+  const fwd0 = mVec(tilt, axis0), right0 = norm(cross([0, 0, 1], fwd0)), down0 = cross(fwd0, right0);
+  const rolls = [0, 97, 183, 268], photos = [];
+  rolls.forEach((r, i) => {
+    const t = t0 + i * 55000, jd = julian(t), spin = rotAxis([0, 0, 1], (lstRad(jd, lon) - L0));
+    const roll = rotAxis(axis0, r * D2R), M = mMul(spin, roll);
+    const cam = [mVec(M, right0), mVec(M, down0), mVec(M, fwd0)];
+    const ph = renderPhoto(cam, jd);
+    photos.push({ canvas: ph.canvas, w: ph.w, h: ph.h, time: t, f35: null, name: `sample-${i + 1}.jpg`, P: null, K: null, tool: "P", note: "", truthPx: ph.px });
+  });
+  S.sample = { ...truth, lon, lat, t0, axis0, fwd0, right0, down0, L0 };
+  S.cal = photos; S.chk = [];
+  if ($("lon").value === "") { $("lon").value = lon; saveSettings(); }
+  rebuild(); chart();
+}
+function autoMark() {
+  const key = settings().star2;
+  for (const ph of [...S.cal, ...S.chk]) {
+    if (!ph.truthPx) continue;
+    const j = () => (Math.random() - 0.5) * 3;
+    if (ph.truthPx.polaris) ph.P = snap(ph, ph.truthPx.polaris.x + j(), ph.truthPx.polaris.y + j());
+    if (ph.truthPx[key]) ph.K = snap(ph, ph.truthPx[key].x + j(), ph.truthPx[key].y + j());
+    ph.redraw && ph.redraw();
+  }
+  render();
+}
+function simulateCheck() {
+  const sm = S.sample, r = S.last; if (!sm || !r) return;
+  const t = Date.now(), jd = julian(t), L = lstRad(jd, sm.lon), ue = upEast(L);
+  // the mount moves by the computed correction: new pole-minus-axis = truth - computed
+  const dA = sm.alt - r.alt, dE = sm.east - r.east;
+  const dd = [dA * ue.up[0] + dE * ue.east[0], dA * ue.up[1] + dE * ue.east[1]].map((v) => v * D2R);
+  const axisNew = norm([-dd[0], -dd[1], 1]);
+  // the camera keeps its pose relative to the axis: carry the old frame across with the minimal rotation
+  const spin = rotAxis([0, 0, 1], L - sm.L0), axisOld = mVec(spin, sm.axis0);
+  const k = norm(cross(axisOld, axisNew)), ang = Math.acos(Math.min(1, dot(axisOld, axisNew)));
+  const M = mMul(mMul(ang > 1e-9 ? rotAxis(k, ang) : [[1, 0, 0], [0, 1, 0], [0, 0, 1]], rotAxis(axisOld, 40 * D2R)), spin);
+  const cam = [mVec(M, sm.right0), mVec(M, sm.down0), mVec(M, sm.fwd0)];
+  const ph = renderPhoto(cam, jd);
+  S.chk = [{ canvas: ph.canvas, w: ph.w, h: ph.h, time: t, f35: null, name: "sample-check.jpg", P: null, K: null, tool: "P", note: "", truthPx: ph.px }];
+  rebuild(); autoMark();
+}
+
+// ---------------------------------------------------------------- wiring
+loadSettings();
+for (const id of ["lat", "lon", "mount", "star2"]) $(id).addEventListener("change", () => { saveSettings(); chart(); if (id === "star2") rebuild(); else render(); });
+$("fileCal").addEventListener("change", (e) => { addFiles([...e.target.files], S.cal); e.target.value = ""; });
+$("fileChk").addEventListener("change", (e) => { S.chk = []; addFiles([...e.target.files], S.chk); e.target.value = ""; });
+$("sample").onclick = samplePhotos;
+$("automark").onclick = autoMark;
+$("simCheck").onclick = simulateCheck;
+$("clearCal").onclick = () => { S.cal = []; S.chk = []; S.sample = null; rebuild(); };
+chart(); setInterval(chart, 60000); render();
+})();
+</script>

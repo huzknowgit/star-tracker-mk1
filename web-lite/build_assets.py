@@ -18,6 +18,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "cad"))
 import lite  # noqa: E402
 import wedge_manual as wm  # noqa: E402
+import phone_mount as pm  # noqa: E402
 import star_tracker as st  # noqa: E402
 
 NO_EDGES = {"B01", "B02", "B14", "M04b", "B04", "B05", "B06", "B07", "R02", "L05", "W10c", "B40+", "B40-", "B37"}
@@ -31,6 +32,7 @@ def main():
         p.frame = W1_SPIN.get(p.pid, W1_FRAME.get(p.frame, p.frame))
         p.pid = 'w:' + p.pid
         parts.append(p)
+    parts += pm.cradle_parts()                        # phone cradle, turns with RA (frame 'ra')
     pos, idx, manifest = array("f"), array("I"), []
     for p in parts:
         verts, tris = p.shape.tessellate(0.05, 0.3)

@@ -65,6 +65,24 @@ The model passes interference checks at latitude 20/40/60° × azimuth ±8°. Fi
 
 ![W1 manual wedge](cad/out/wedge_manual/renders/01_W1_iso_lat40.png)
 
+### Phone assist: your phone as a polar scope
+
+The straw stays for a quick look. For a closer alignment, a phone cradle screws onto the output plate's 3/8″ thread in place of the camera ball head, with the phone lying flat and its rear camera looking up the axis.
+
+1. Shoot 3–4 night-mode photos, turning the phone about a quarter turn on the clutch between shots.
+2. Load them into **Phone Polar Align** (`web-phone/`) and tap Polaris in each photo and Kochab in at least one.
+3. Read off the result.
+
+Polaris traces a circle whose centre is the true RA axis, so the cradle needs no adjustment. The tool works out the lens from the Polaris–Kochab separation and finds the pole from the precessed star positions. It then gives the W1 knob and thumbscrew turns, or ball-head moves, and checks the result with one more photo.
+
+On synthetic photos with the camera 4.5° off-axis, it recovers the true error exactly and reads 0.1′ after the correction.
+
+| Path | What |
+|---|---|
+| [`cad/phone_mount.py`](cad/phone_mount.py) | Cradle P01–P03 (stem, bar + fixed jaw, sliding jaw for 64–84 mm phones); clearance-checked at 12 RA angles |
+| [`cad/out/phone_mount/`](cad/out/phone_mount) | STEP files and renders |
+| [`web-phone/`](web-phone) | Phone Polar Align: photo loading with EXIF un-rotation, tap-to-snap star marking, alignment maths, sample photos with a known answer |
+
 ## Repository layout
 
 | Path | What |

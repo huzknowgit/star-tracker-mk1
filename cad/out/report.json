@@ -1,0 +1,691 @@
+{
+  "design": {
+    "ra_arcsec_per_ustep_64": 1.0125,
+    "sidereal_ustep_per_s": 14.855374802266835,
+    "alt": [
+      {
+        "lat": 20.0,
+        "seat_tilt": 70.0,
+        "screw_s": 112.9,
+        "alt_arcsec_per_ustep": 1.51,
+        "nut_to_coupler_mm": 53.9,
+        "nut_to_screw_end_mm": 18.6
+      },
+      {
+        "lat": 30.0,
+        "seat_tilt": 60.0,
+        "screw_s": 98.1,
+        "alt_arcsec_per_ustep": 1.54,
+        "nut_to_coupler_mm": 39.1,
+        "nut_to_screw_end_mm": 33.4
+      },
+      {
+        "lat": 40.0,
+        "seat_tilt": 50.0,
+        "screw_s": 83.9,
+        "alt_arcsec_per_ustep": 1.66,
+        "nut_to_coupler_mm": 24.9,
+        "nut_to_screw_end_mm": 47.6
+      },
+      {
+        "lat": 50.0,
+        "seat_tilt": 40.0,
+        "screw_s": 71.3,
+        "alt_arcsec_per_ustep": 1.98,
+        "nut_to_coupler_mm": 12.3,
+        "nut_to_screw_end_mm": 60.2
+      },
+      {
+        "lat": 60.0,
+        "seat_tilt": 30.0,
+        "screw_s": 61.8,
+        "alt_arcsec_per_ustep": 3.05,
+        "nut_to_coupler_mm": 2.8,
+        "nut_to_screw_end_mm": 69.7
+      }
+    ],
+    "az_arcsec_per_ustep": 0.4370016949152542,
+    "az_travel_mm_for_8deg": 16.42242591328772
+  },
+  "parts": [
+    {
+      "id": "M01",
+      "name": "Housing",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "tracker",
+      "volume_cm3": 150.67,
+      "mass_g_alu": 406.8
+    },
+    {
+      "id": "M02",
+      "name": "Lid",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "tracker",
+      "volume_cm3": 59.33,
+      "mass_g_alu": 160.2
+    },
+    {
+      "id": "M03",
+      "name": "RA shaft",
+      "kind": "machined",
+      "material": "416 SS or 6061",
+      "frame": "tracker",
+      "volume_cm3": 9.36,
+      "mass_g_alu": 25.3
+    },
+    {
+      "id": "M03b",
+      "name": "Clutch spacer sleeve",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "tracker",
+      "volume_cm3": 2.45,
+      "mass_g_alu": 6.6
+    },
+    {
+      "id": "M04",
+      "name": "Output plate",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "tracker",
+      "volume_cm3": 22.28,
+      "mass_g_alu": 60.2
+    },
+    {
+      "id": "M04b",
+      "name": "Clutch knob",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "tracker",
+      "volume_cm3": 7.37,
+      "mass_g_alu": 19.9
+    },
+    {
+      "id": "M05",
+      "name": "Worm carriage",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "tracker",
+      "volume_cm3": 8.3,
+      "mass_g_alu": 22.4
+    },
+    {
+      "id": "M06",
+      "name": "Clutch bushing",
+      "kind": "machined",
+      "material": "SAE 841 bronze",
+      "frame": "tracker",
+      "volume_cm3": 0.82,
+      "mass_g_alu": 2.2
+    },
+    {
+      "id": "M07a",
+      "name": "Oldham hub, worm side",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "tracker",
+      "volume_cm3": 0.44,
+      "mass_g_alu": 1.2
+    },
+    {
+      "id": "M07b",
+      "name": "Oldham disc",
+      "kind": "machined",
+      "material": "Delrin",
+      "frame": "tracker",
+      "volume_cm3": 0.25,
+      "mass_g_alu": 0.7
+    },
+    {
+      "id": "M07c",
+      "name": "Oldham hub, motor side",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "tracker",
+      "volume_cm3": 0.44,
+      "mass_g_alu": 1.2
+    },
+    {
+      "id": "B01",
+      "name": "Worm wheel m0.5 100T",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 7.79,
+      "mass_g_alu": 21.0
+    },
+    {
+      "id": "B02",
+      "name": "Worm m0.5 single start",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.94,
+      "mass_g_alu": 2.5
+    },
+    {
+      "id": "B03",
+      "name": "Worm shaft 5 mm",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 1.18,
+      "mass_g_alu": 3.2
+    },
+    {
+      "id": "B04",
+      "name": "6002-2RS bearing (bottom)",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 5.62,
+      "mass_g_alu": 15.2
+    },
+    {
+      "id": "B05",
+      "name": "6002-2RS bearing (top)",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 5.62,
+      "mass_g_alu": 15.2
+    },
+    {
+      "id": "B06",
+      "name": "685-2RS bearing (left)",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.37,
+      "mass_g_alu": 1.0
+    },
+    {
+      "id": "B07",
+      "name": "685-2RS bearing (right)",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.37,
+      "mass_g_alu": 1.0
+    },
+    {
+      "id": "B08",
+      "name": "Pancake NEMA 17 (25 mm)",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 44.51,
+      "mass_g_alu": 120.2
+    },
+    {
+      "id": "B09",
+      "name": "PTFE washer (below wheel)",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.14,
+      "mass_g_alu": 0.4
+    },
+    {
+      "id": "B10",
+      "name": "PTFE washer (above wheel)",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.14,
+      "mass_g_alu": 0.4
+    },
+    {
+      "id": "B11",
+      "name": "Thrust washer 15x19x1",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.1,
+      "mass_g_alu": 0.3
+    },
+    {
+      "id": "B12",
+      "name": "M14x1 slotted preload nut",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 1.07,
+      "mass_g_alu": 2.9
+    },
+    {
+      "id": "B13",
+      "name": "Carriage pivot pin 3 mm",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.08,
+      "mass_g_alu": 0.2
+    },
+    {
+      "id": "B14",
+      "name": "Mesh preload spring",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.01,
+      "mass_g_alu": 0.0
+    },
+    {
+      "id": "B15",
+      "name": "M5 preload set screw",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.07,
+      "mass_g_alu": 0.2
+    },
+    {
+      "id": "B16",
+      "name": "Cross pin 3x50",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.35,
+      "mass_g_alu": 0.9
+    },
+    {
+      "id": "E01",
+      "name": "Perfboard",
+      "kind": "electronics",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 1.14,
+      "mass_g_alu": 3.1
+    },
+    {
+      "id": "E02",
+      "name": "ESP32-C3 SuperMini",
+      "kind": "electronics",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 1.42,
+      "mass_g_alu": 3.8
+    },
+    {
+      "id": "E03",
+      "name": "TMC2209 module (under board)",
+      "kind": "electronics",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 2.78,
+      "mass_g_alu": 7.5
+    },
+    {
+      "id": "E04",
+      "name": "USB-C 5 V breakout",
+      "kind": "electronics",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.23,
+      "mass_g_alu": 0.6
+    },
+    {
+      "id": "E05",
+      "name": "M2.5 standoffs x4",
+      "kind": "electronics",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.94,
+      "mass_g_alu": 2.5
+    },
+    {
+      "id": "M12",
+      "name": "Wedge base",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "base",
+      "volume_cm3": 288.0,
+      "mass_g_alu": 777.6
+    },
+    {
+      "id": "M12b",
+      "name": "Azimuth pivot stud",
+      "kind": "machined",
+      "material": "steel",
+      "frame": "base",
+      "volume_cm3": 3.82,
+      "mass_g_alu": 10.3
+    },
+    {
+      "id": "M13a",
+      "name": "Az motor bracket",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "base",
+      "volume_cm3": 12.91,
+      "mass_g_alu": 34.9
+    },
+    {
+      "id": "M13d",
+      "name": "Az screw end block",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "base",
+      "volume_cm3": 7.21,
+      "mass_g_alu": 19.5
+    },
+    {
+      "id": "B20",
+      "name": "PTFE washer 40x20.5x0.5",
+      "kind": "bought",
+      "material": "",
+      "frame": "base",
+      "volume_cm3": 0.46,
+      "mass_g_alu": 1.3
+    },
+    {
+      "id": "B21",
+      "name": "Retaining washer 30 mm",
+      "kind": "bought",
+      "material": "",
+      "frame": "base",
+      "volume_cm3": 1.37,
+      "mass_g_alu": 3.7
+    },
+    {
+      "id": "B22",
+      "name": "M5 retaining screw",
+      "kind": "bought",
+      "material": "",
+      "frame": "base",
+      "volume_cm3": 0.42,
+      "mass_g_alu": 1.1
+    },
+    {
+      "id": "B23",
+      "name": "M6 azimuth clamp knob",
+      "kind": "bought",
+      "material": "",
+      "frame": "base",
+      "volume_cm3": 1.98,
+      "mass_g_alu": 5.3
+    },
+    {
+      "id": "B24",
+      "name": "NEMA 17 (34 mm) azimuth",
+      "kind": "bought",
+      "material": "",
+      "frame": "base",
+      "volume_cm3": 60.37,
+      "mass_g_alu": 163.0
+    },
+    {
+      "id": "B25",
+      "name": "Rigid coupler 5-5",
+      "kind": "bought",
+      "material": "",
+      "frame": "base",
+      "volume_cm3": 0.94,
+      "mass_g_alu": 2.5
+    },
+    {
+      "id": "B26",
+      "name": "M5 drive screw (threaded rod)",
+      "kind": "bought",
+      "material": "",
+      "frame": "base",
+      "volume_cm3": 1.18,
+      "mass_g_alu": 3.2
+    },
+    {
+      "id": "B27",
+      "name": "Guide rod 4 mm",
+      "kind": "bought",
+      "material": "",
+      "frame": "base",
+      "volume_cm3": 1.28,
+      "mass_g_alu": 3.5
+    },
+    {
+      "id": "M13c",
+      "name": "Az nut carrier",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "azdrive",
+      "volume_cm3": 3.95,
+      "mass_g_alu": 10.7
+    },
+    {
+      "id": "B28",
+      "name": "6 mm steel ball",
+      "kind": "bought",
+      "material": "",
+      "frame": "azdrive",
+      "volume_cm3": 0.11,
+      "mass_g_alu": 0.3
+    },
+    {
+      "id": "B29",
+      "name": "Az return spring",
+      "kind": "bought",
+      "material": "",
+      "frame": "azdrive",
+      "volume_cm3": 0.17,
+      "mass_g_alu": 0.5
+    },
+    {
+      "id": "M11",
+      "name": "Azimuth plate",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "az",
+      "volume_cm3": 144.91,
+      "mass_g_alu": 391.3
+    },
+    {
+      "id": "M11b+",
+      "name": "Hinge cheek +Y",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "az",
+      "volume_cm3": 3.37,
+      "mass_g_alu": 9.1
+    },
+    {
+      "id": "M11b-",
+      "name": "Hinge cheek -Y",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "az",
+      "volume_cm3": 3.37,
+      "mass_g_alu": 9.1
+    },
+    {
+      "id": "M11c+",
+      "name": "Alt motor cheek +Y",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "az",
+      "volume_cm3": 3.07,
+      "mass_g_alu": 8.3
+    },
+    {
+      "id": "M11c-",
+      "name": "Alt motor cheek -Y",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "az",
+      "volume_cm3": 3.07,
+      "mass_g_alu": 8.3
+    },
+    {
+      "id": "M11d",
+      "name": "Az push lug",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "az",
+      "volume_cm3": 3.68,
+      "mass_g_alu": 9.9
+    },
+    {
+      "id": "M11e",
+      "name": "Az pivot bushing",
+      "kind": "machined",
+      "material": "SAE 841 bronze",
+      "frame": "az",
+      "volume_cm3": 2.17,
+      "mass_g_alu": 5.9
+    },
+    {
+      "id": "B30",
+      "name": "Hinge pin 6x112",
+      "kind": "bought",
+      "material": "",
+      "frame": "az",
+      "volume_cm3": 3.17,
+      "mass_g_alu": 8.6
+    },
+    {
+      "id": "B31",
+      "name": "Alt trunnion pin +Y",
+      "kind": "bought",
+      "material": "",
+      "frame": "az",
+      "volume_cm3": 0.28,
+      "mass_g_alu": 0.8
+    },
+    {
+      "id": "B32",
+      "name": "Alt trunnion pin -Y",
+      "kind": "bought",
+      "material": "",
+      "frame": "az",
+      "volume_cm3": 0.28,
+      "mass_g_alu": 0.8
+    },
+    {
+      "id": "M09",
+      "name": "Seat plate",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "seat",
+      "volume_cm3": 167.21,
+      "mass_g_alu": 451.5
+    },
+    {
+      "id": "M09b+",
+      "name": "Nut hanger +Y",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "seat",
+      "volume_cm3": 2.36,
+      "mass_g_alu": 6.4
+    },
+    {
+      "id": "M09b-",
+      "name": "Nut hanger -Y",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "seat",
+      "volume_cm3": 2.36,
+      "mass_g_alu": 6.4
+    },
+    {
+      "id": "B33",
+      "name": "Nut pivot pin +Y",
+      "kind": "bought",
+      "material": "",
+      "frame": "seat",
+      "volume_cm3": 0.24,
+      "mass_g_alu": 0.6
+    },
+    {
+      "id": "B34",
+      "name": "Nut pivot pin -Y",
+      "kind": "bought",
+      "material": "",
+      "frame": "seat",
+      "volume_cm3": 0.24,
+      "mass_g_alu": 0.6
+    },
+    {
+      "id": "M10a",
+      "name": "Alt motor trunnion cradle",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "altmotor",
+      "volume_cm3": 16.45,
+      "mass_g_alu": 44.4
+    },
+    {
+      "id": "B35",
+      "name": "NEMA 17 (34 mm) altitude",
+      "kind": "bought",
+      "material": "",
+      "frame": "altmotor",
+      "volume_cm3": 60.25,
+      "mass_g_alu": 162.7
+    },
+    {
+      "id": "B36",
+      "name": "Rigid coupler 5-8",
+      "kind": "bought",
+      "material": "",
+      "frame": "altmotor",
+      "volume_cm3": 1.64,
+      "mass_g_alu": 4.4
+    },
+    {
+      "id": "B37",
+      "name": "T8x2 lead screw 100 mm",
+      "kind": "bought",
+      "material": "",
+      "frame": "altmotor",
+      "volume_cm3": 5.03,
+      "mass_g_alu": 13.6
+    },
+    {
+      "id": "M10b",
+      "name": "Nut trunnion block",
+      "kind": "machined",
+      "material": "6061-T6",
+      "frame": "nut",
+      "volume_cm3": 4.78,
+      "mass_g_alu": 12.9
+    },
+    {
+      "id": "B38",
+      "name": "T8 brass flange nut",
+      "kind": "bought",
+      "material": "",
+      "frame": "nut",
+      "volume_cm3": 1.45,
+      "mass_g_alu": 3.9
+    }
+  ],
+  "checks": {
+    "tracker": [
+      {
+        "a": "B01 Worm wheel m0.5 100T",
+        "b": "B02 Worm m0.5 single start",
+        "volume_mm3": 9.35,
+        "expected": true
+      }
+    ],
+    "static": [],
+    "sweep": {
+      "lat20_az-8": [],
+      "lat20_az+0": [],
+      "lat20_az+8": [],
+      "lat40_az-8": [],
+      "lat40_az+0": [],
+      "lat40_az+8": [],
+      "lat60_az-8": [],
+      "lat60_az+0": [],
+      "lat60_az+8": []
+    }
+  },
+  "tracker_bbox_mm": [
+    120.0,
+    85.0,
+    81.0
+  ]
+}

@@ -1,0 +1,815 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tracker Mk1 Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: full-bleed WebGL night scene; floating chapter panel left, live readouts top-right, transport bar bottom.
+   Single deliberate night-vision look (red on sky-black), same in light and dark host themes. */
+:root{
+  --sky:#06080d; --panel:rgba(12,15,21,.86); --panel-solid:#0c0f15; --line:#262d38;
+  --fg:#e8e3da; --muted:#8e959f; --red:#ff5547; --red-dim:#5b201b; --amber:#f0b35a;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{background:var(--sky);color:var(--fg);font:14px/1.55 var(--f-body);overflow:hidden}
+#app{position:fixed;inset:0}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;white-space:nowrap;font:500 12px/1 var(--f-mono);color:var(--fg);
+  transform:translate(-50%,-50%);will-change:transform}
+.lbl i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(255,85,71,.22);vertical-align:middle;margin-right:7px}
+.lbl span{background:rgba(8,10,14,.72);padding:4px 7px;border-radius:4px;border:1px solid rgba(255,255,255,.07)}
+.lbl.sky span{color:var(--amber)}
+.lbl.sky i{background:var(--amber);box-shadow:0 0 0 3px rgba(240,179,90,.2)}
+.lbl.card{font:600 11px/1 var(--f-mono);letter-spacing:.14em;color:var(--muted)}
+.lbl.card span{background:none;border:0}
+.lbl.card i{display:none}
+
+.ui{position:absolute;inset:0;pointer-events:none;display:grid;
+  grid-template-columns:minmax(0,360px) 1fr auto;grid-template-rows:1fr auto;gap:16px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:calc(env(safe-area-inset-top,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 16px)}
+.ui > *{pointer-events:auto}
+.card-ui{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+
+#panel{grid-column:1;grid-row:1 / span 2;align-self:start;max-height:100%;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.ph{padding:18px 20px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.eyebrow{font:500 11px/1.2 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--red)}
+h1{margin:0;font:800 34px/1 var(--f-display);font-stretch:78%;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:13px;margin:0}
+#chapters{list-style:none;margin:0;padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;border-bottom:1px solid var(--line)}
+#chapters button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;gap:8px;align-items:baseline;padding:7px 9px;border-radius:6px;color:var(--muted);font:500 12.5px/1.25 var(--f-body)}
+#chapters button b{font:500 11px/1 var(--f-mono);color:var(--red-dim);min-width:1.4em}
+#chapters button:hover{color:var(--fg);background:rgba(255,255,255,.04)}
+#chapters button[aria-current="true"]{color:var(--fg);background:rgba(255,85,71,.12)}
+#chapters button[aria-current="true"] b{color:var(--red)}
+#chapters button:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.body{padding:16px 20px 18px;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:12px}
+.body h2{margin:0;font:700 22px/1.1 var(--f-display);font-stretch:85%;text-wrap:balance}
+.body p{margin:0;max-width:60ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.facts div{background:var(--panel-solid);padding:9px 11px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.facts dt{font:500 10.5px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.facts dd{margin:0;font:600 17px/1.2 var(--f-display);font-stretch:88%;font-variant-numeric:tabular-nums}
+.try{font-size:13px;color:var(--muted);border-left:2px solid var(--red);padding-left:10px}
+.try b{color:var(--fg);font-weight:600}
+.nav{display:flex;gap:8px;margin-top:2px}
+
+button.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:34px;padding:0 13px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--fg);font:500 13px/1 var(--f-body)}
+button.btn:hover{border-color:#3a4351;background:rgba(255,255,255,.06)}
+button.btn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button.btn.primary{background:var(--red);border-color:var(--red);color:#170504;font-weight:600}
+button.btn.primary:hover{background:#ff6f62}
+button.btn:not(.primary)[aria-pressed="true"]{border-color:var(--red);color:var(--red)}
+
+#hud{grid-column:3;grid-row:1;align-self:start;justify-self:end;width:250px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+#hud h3{margin:0;font:500 10.5px/1 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.ro{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:400 12px/1.35 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro dt{color:var(--muted)}
+.ro dd{margin:0;text-align:right;color:var(--fg)}
+#err{font:600 26px/1 var(--f-display);font-stretch:85%;font-variant-numeric:tabular-nums}
+#err.bad{color:var(--red)} #err.ok{color:#7fd6a3}
+#status{font:500 12px/1.4 var(--f-mono);color:var(--amber);min-height:1.4em}
+
+#bar{grid-column:2 / span 2;grid-row:2;justify-self:end;align-self:end;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 12px;max-width:100%}
+.ctl{display:flex;align-items:center;gap:8px;font:500 12px/1 var(--f-mono);color:var(--muted)}
+.ctl output{color:var(--fg);min-width:4.6em;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--red);width:120px}
+select{background:var(--panel-solid);color:var(--fg);border:1px solid var(--line);border-radius:6px;height:30px;padding:0 6px;font:500 12px var(--f-mono)}
+select:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s ease-out}
+#loading{position:absolute;inset:0;display:grid;place-items:center;font:500 13px var(--f-mono);color:var(--muted);letter-spacing:.06em}
+
+@media (max-width: 820px){
+  .ui{grid-template-columns:1fr;grid-template-rows:auto 1fr auto auto;gap:10px}
+  #hud{grid-column:1;grid-row:1;justify-self:end;width:auto;max-width:100%;padding:8px 10px}
+  #hud .ro{display:none}
+  #panel{grid-column:1;grid-row:3;max-height:38vh;align-self:end}
+  .ph{display:none}
+  #chapters{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #chapters button span{display:none}
+  #chapters button{justify-content:center}
+  #bar{grid-column:1;grid-row:4;justify-self:stretch;gap:8px 10px}
+  input[type=range]{width:90px}
+  #err{font-size:20px}
+}
+@media (prefers-reduced-motion: reduce){ #flash{transition:none} }
+</style>
+
+<div id="app">
+  <canvas id="gl" tabindex="0" aria-label="3D model of Tracker Mk1 on the auto polar align wedge. Drag to orbit, scroll or pinch to zoom."></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="flash"></div>
+  <div id="loading">Loading the CAD model…</div>
+  <div class="ui">
+    <section id="panel" class="card-ui" aria-label="How it works">
+      <div class="ph">
+        <span class="eyebrow">Rev C · 200 mm build · m0.5 × 100T</span>
+        <h1>Tracker Mk1</h1>
+        <p class="sub">The CAD model running live. Drag to orbit, scroll to zoom.</p>
+      </div>
+      <ol id="chapters"></ol>
+      <div class="body" id="chapterBody"></div>
+    </section>
+
+    <aside id="hud" class="card-ui" aria-live="polite">
+      <h3>Polar alignment error</h3>
+      <div id="err" class="ok">0.0′</div>
+      <div id="status"></div>
+      <dl class="ro">
+        <dt>RA output</dt><dd id="r_ra">0h 00m</dd>
+        <dt>Worm</dt><dd id="r_worm">0 rpm</dd>
+        <dt>Microsteps</dt><dd id="r_us">0 /s</dd>
+        <dt>Wedge latitude</dt><dd id="r_lat">40.00°</dd>
+        <dt>Seat tilt</dt><dd id="r_tilt">50.0°</dd>
+        <dt>Lead-screw nut</dt><dd id="r_s">83.9 mm</dd>
+        <dt>Azimuth</dt><dd id="r_az">+0.00°</dd>
+        <dt>Az nut carrier</dt><dd id="r_yc">−8.0 mm</dd>
+      </dl>
+    </aside>
+
+    <div id="bar" class="card-ui">
+      <button class="btn primary" id="play" aria-pressed="true">Pause</button>
+      <label class="ctl" for="warp">Speed
+        <select id="warp">
+          <option value="1">real time</option>
+          <option value="60">60×</option>
+          <option value="600" selected>600×</option>
+          <option value="3600">3600×</option>
+        </select>
+      </label>
+      <label class="ctl" for="lat">Latitude <input type="range" id="lat" min="20" max="60" step="0.05" value="40"><output id="latOut">40.0°</output></label>
+      <label class="ctl" for="az">Azimuth <input type="range" id="az" min="-8" max="8" step="0.02" value="0"><output id="azOut">+0.0°</output></label>
+      <button class="btn" id="xray" aria-pressed="false">X-ray</button>
+      <button class="btn" id="skyBtn" aria-pressed="true">Sky</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+"use strict";
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const SIDEREAL = 2 * Math.PI / 86164.1;            // rad per second
+const SITE_LAT = 40;                               // the demo site
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+
+// ------------------------------------------------------------------ chapters
+const CH = [
+  { id: "overview", n: 1, name: "The whole rig",
+    h: "A camera that turns with the sky",
+    p: ["The box turns the camera once per sidereal day (23 h 56 m 4 s) around an axis aimed at the celestial pole. Stars then stay still on the sensor for long exposures.",
+        "Underneath, the motorized wedge aims that axis for you. Everything grey is machined 6061; black parts are bought motors."],
+    facts: [["Longest lens", "200 mm"], ["Payload", "2 kg"], ["RA resolution", "1.01″ / µstep"], ["Box", "95 × 85 mm"]],
+    tryText: "<b>Try:</b> drag to orbit around the rig, or change the speed in the bar." },
+  { id: "drive", n: 2, name: "Worm drive",
+    h: "100 : 1 worm drive",
+    p: ["A pancake NEMA 17 turns a steel worm through an Oldham coupler. Each worm turn advances the 100-tooth bronze wheel by one tooth, and the wheel carries the RA shaft.",
+        "With 64 microsteps the motor makes 1,280,000 microsteps per output turn, so sidereal rate is a slow, smooth 14.86 microsteps per second."],
+    facts: [["Gear ratio", "100 : 1"], ["Sidereal rate", "14.86 µstep/s"], ["Worm period", "862 s"], ["Wheel", "m0.5 · Ø50"]],
+    tryText: "<b>Try:</b> set the speed to real time. The worm turns once every 14.4 minutes." },
+  { id: "carriage", n: 3, name: "No backlash",
+    h: "Spring-loaded worm",
+    p: ["The worm and its two 685 bearings ride on a carriage that pivots on a 3 mm pin at one end. A small spring pushes the other end, so the worm always sits in the wheel teeth with the same pressure.",
+        "That removes backlash: tracking starts the moment the motor moves, and the mesh stays tight as it wears. The Oldham coupler soaks up the tiny swing. The motion here is exaggerated 20×."],
+    facts: [["Pivot pin", "Ø3 mm"], ["Worm bearings", "2 × 685"], ["Preload", "M5 set screw"], ["Centre distance", "30 mm"]],
+    tryText: "<b>Try:</b> X-ray is on. Orbit underneath to see the pivot pin in the floor." },
+  { id: "clutch", n: 4, name: "Clutch",
+    h: "Clutch knob",
+    p: ["The wheel rides on a bronze bushing. The knob is a ring nut on the shaft: tightened, it clamps the top bearing race, a spacer sleeve and the wheel between PTFE washers against a shoulder, so the wheel drives the camera.",
+        "Loosen it a quarter turn and you can swing the camera by hand to a new target while the worm stays engaged. Watch the wheel stay put while the camera swings."],
+    facts: [["Thread", "M15 × 1"], ["Bushing", "SAE 841 bronze"], ["Washers", "PTFE 0.5 mm"], ["Output", "3/8″-16 stud"]],
+    tryText: "<b>Try:</b> keep X-ray on and watch the bronze wheel stay put." },
+  { id: "altitude", n: 5, name: "Altitude axis",
+    h: "Altitude: lead screw on trunnions",
+    p: ["The seat plate hinges at its north end. A NEMA 17 in a swinging cradle turns a T8×2 lead screw, and the brass nut sits in a second trunnion under the plate, so the screw never binds as the angle changes.",
+        "A stock 100 mm screw covers latitude 20° to 60°. One microstep tilts the axis by 1.5″ to 3.0″, hundreds of times finer than alignment needs."],
+    facts: [["Range", "20° – 60°"], ["Screw", "T8 × 2, 100 mm"], ["Per µstep", "1.5 – 3.0″"], ["Nut travel", "62 – 113 mm"]],
+    tryText: "<b>Try:</b> drag the latitude slider to set it by hand." },
+  { id: "azimuth", n: 6, name: "Azimuth axis",
+    h: "Azimuth: ball against a lug",
+    p: ["The azimuth plate turns on a bronze bushing over a pivot stud. A NEMA 17 spins a fixed M5 screw; a nut carrier on a guide rod pushes a 6 mm steel ball against a lug 118 mm from the pivot.",
+        "A spring on the far side pushes the lug back, so there is never slack. A clamp knob locks the plate once you are aligned."],
+    facts: [["Range", "± 8°"], ["Arm", "118 mm"], ["Per µstep", "0.44″"], ["Screw", "M5 × 0.8"]],
+    tryText: "<b>Try:</b> drag the azimuth slider to swing the plate by hand." },
+  { id: "apa", n: 7, name: "Auto polar align",
+    h: "Auto polar align",
+    p: ["The tripod goes up pointing roughly north. The camera shoots a frame, the tracker turns RA by 30°, and it repeats twice more. Plate solving finds where each frame points; the three points lie on a circle whose centre is where the RA axis really points.",
+        "The difference from the pole becomes altitude and azimuth steps. Both motors drive it in, then one more frame checks the result."],
+    facts: [["Frames", "3 + 1 check"], ["RA moves", "2 × 30°"], ["Target", "< 2′"], ["Solver", "ASTAP"]],
+    tryText: "<b>Watch:</b> the amber circle on the sky is the solve. The red cross is where the RA axis points.",
+    replay: true },
+  { id: "track", n: 8, name: "Tracking",
+    h: "Tracking",
+    p: ["Now the sky turns about the pole and the tracker turns the camera at exactly the same rate. The 200 mm field (the amber frame) stays locked on the same stars.",
+        "At 200 mm expect round stars in 60–90 s subs on APS-C and about 2 minutes on a 24 MP full-frame body."],
+    facts: [["Field, full frame", "10.3° × 6.9°"], ["Pixel scale FF", "6.1″ / px"], ["Subs", "60 – 120 s"], ["Drift ±10″ PE", "1 px / 60 s"]],
+    tryText: "<b>Try:</b> nudge the azimuth slider by a degree and watch the field slide off its stars." },
+];
+
+// ------------------------------------------------------------------ three setup
+const canvas = $("gl");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.autoClear = false;
+const scene = new THREE.Scene();
+const skyScene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 3, 9000);
+camera.up.set(0, 0, 1);
+const skyCam = new THREE.PerspectiveCamera(40, 1, 1, 2000);
+skyCam.up.set(0, 0, 1);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minDistance = 60; controls.maxDistance = 2600;
+controls.target.set(20, 0, 110);
+camera.position.set(700, -900, 520);
+
+scene.add(new THREE.HemisphereLight(0xbcd0ff, 0x161210, 0.75));
+const key = new THREE.DirectionalLight(0xffffff, 1.05); key.position.set(400, -650, 900); scene.add(key);
+const fill = new THREE.DirectionalLight(0x9fb2ff, 0.45); fill.position.set(-700, 500, 300); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xff8a7a, 0.25); rim.position.set(-300, -200, -400); scene.add(rim);
+
+const lin = (r, g, b) => new THREE.Color().setRGB(r, g, b).convertSRGBToLinear();
+
+// ------------------------------------------------------------------ helpers
+function pivotGroup(parent, x, y, z) {
+  const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+  const inner = new THREE.Group(); inner.position.set(-x, -y, -z); g.add(inner);
+  return { g, inner };
+}
+class HelixCurve extends THREE.Curve {
+  constructor(r, pitch, z0, z1) { super(); this.r = r; this.pitch = pitch; this.z0 = z0; this.z1 = z1; }
+  getPoint(t, target = new THREE.Vector3()) {
+    const z = this.z0 + t * (this.z1 - this.z0), a = (z - this.z0) / this.pitch * 2 * Math.PI;
+    return target.set(this.r * Math.cos(a), this.r * Math.sin(a), z);
+  }
+}
+function threadedRod(rCore, rTip, pitch, z0, z1, color) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color, metalness: 0.55, roughness: 0.38 });
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(rCore, rCore, z1 - z0, 20), mat);
+  core.rotation.x = Math.PI / 2; core.position.z = (z0 + z1) / 2; g.add(core);
+  const turns = (z1 - z0) / pitch;
+  const tube = new THREE.TubeGeometry(new HelixCurve((rCore + rTip) / 2, pitch, z0, z1), Math.ceil(turns * 12), (rTip - rCore) * 0.75, 5, false);
+  g.add(new THREE.Mesh(tube, mat));
+  return g;
+}
+function std(color, opts = {}) {
+  return new THREE.MeshStandardMaterial(Object.assign({ color, metalness: 0.25, roughness: 0.5 }, opts));
+}
+
+// ------------------------------------------------------------------ state
+const S = {
+  lat: SITE_LAT, az: 0, ra: 0, slip: 0, car: 0, knob: 0, sid: 0,
+  poleLat: SITE_LAT, poleAz: 0, playing: !REDUCED, warp: 600, xray: false, sky: true,
+  chapter: "overview", manual: false, simT: 0, status: "",
+};
+let C, G = {}, MESH = {}, ALT0, AZ0;
+
+// ------------------------------------------------------------------ kinematics (ported from star_tracker.py)
+function altGeom(lat) {
+  const th = (90 - lat) * D2R, u = [Math.cos(th), Math.sin(th)], n = [-Math.sin(th), Math.cos(th)];
+  const ax = C.PIN_X + C.ALT_AX, az = C.PIN_Z + C.ALT_AZ, off = C.SEAT_T / 2 + C.NUT_E;
+  const bx = C.PIN_X + C.NUT_D * u[0] - off * n[0], bz = C.PIN_Z + C.NUT_D * u[1] - off * n[1];
+  const vx = bx - ax, vz = bz - az;
+  return { tilt: th, A: [ax, az], B: [bx, bz], s: Math.hypot(vx, vz), gamma: Math.atan2(vx, vz) };
+}
+function azDrive(azDeg) {
+  const a = azDeg * D2R, yb = (-9 + C.AZ_ARM * Math.sin(a)) / Math.cos(a);
+  return { yb, yc: yb + 1, spring_y0: (6 + C.AZ_ARM * Math.sin(a)) / Math.cos(a) + 0.8 };
+}
+const poleDir = () => new THREE.Vector3(-Math.cos(S.poleLat * D2R), 0, Math.sin(S.poleLat * D2R)).applyAxisAngle(new THREE.Vector3(0, 0, 1), S.poleAz * D2R);
+const axisDir = () => new THREE.Vector3(-Math.cos(S.lat * D2R), 0, Math.sin(S.lat * D2R)).applyAxisAngle(new THREE.Vector3(0, 0, 1), S.az * D2R);
+
+// ------------------------------------------------------------------ build model
+const RA_PIDS = new Set(["M03", "M03b", "M04", "M04b", "B11", "B12", "B16"]);
+const WHEEL_PIDS = new Set(["B01", "M06", "B09", "B10"]);
+const CAR_PIDS = new Set(["M05", "B06", "B07"]);
+const WORM_PIDS = new Set(["B02", "B03", "M07a"]);
+const CPL_PIDS = new Set(["M07b", "M07c"]);
+const HIDE = new Set(["B26", "B37"]);
+const XRAY = new Set(["M01", "M02"]);
+
+function buildModel(meta, buf) {
+  C = meta.consts;
+  const P = new Float32Array(buf, 0, meta.nPos), I = new Uint32Array(buf, meta.nPos * 4, meta.nIdx);
+  const world = new THREE.Group(); scene.add(world);
+  G.base = new THREE.Group(); world.add(G.base);
+  G.az = new THREE.Group(); world.add(G.az);
+  G.seat = new THREE.Group(); G.seat.position.set(C.PIN_X, 0, C.PIN_Z); G.az.add(G.seat);
+  G.tracker = new THREE.Group(); G.tracker.position.set(C.TRACKER_U, 0, C.SEAT_T / 2); G.seat.add(G.tracker);
+  const ra = pivotGroup(G.tracker, C.RA_X, C.RA_Y, 0); G.raP = ra.g; G.ra = ra.inner;
+  const wh = pivotGroup(G.tracker, C.RA_X, C.RA_Y, 0); G.wheelP = wh.g; G.wheel = wh.inner;
+  const car = pivotGroup(G.tracker, C.PIVOT_X, C.WORM_Y, 0); G.carP = car.g; G.car = car.inner;
+  const worm = pivotGroup(G.car, 0, C.WORM_Y, C.WORM_Z); G.wormP = worm.g; G.worm = worm.inner;
+  const cpl = pivotGroup(G.tracker, 0, C.WORM_Y, C.WORM_Z); G.cplP = cpl.g; G.cpl = cpl.inner;
+  G.alt = new THREE.Group(); G.az.add(G.alt);
+  G.nut = new THREE.Group(); G.az.add(G.nut);
+  G.carrier = new THREE.Group(); G.base.add(G.carrier);
+  ALT0 = altGeom(40); AZ0 = C.AZ0;
+  G.springP = new THREE.Group(); G.springP.position.set(C.AZ_ARM, AZ0.spring_y0, C.AZ_DRV_Z); G.base.add(G.springP);
+  G.spring = new THREE.Group(); G.spring.position.set(-C.AZ_ARM, -AZ0.spring_y0, -C.AZ_DRV_Z); G.springP.add(G.spring);
+
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0x0b0d11, transparent: true, opacity: 0.45 });
+  const edgeMatDark = new THREE.LineBasicMaterial({ color: 0x59606b, transparent: true, opacity: 0.35 });
+  for (const p of meta.parts) {
+    if (HIDE.has(p.pid)) continue;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(P.slice(p.v[0] * 3, (p.v[0] + p.v[1]) * 3), 3));
+    geo.setIndex(new THREE.BufferAttribute(I.slice(p.i[0], p.i[0] + p.i[1]), 1));
+    geo.computeVertexNormals();
+    const [r, g, b] = p.color, dark = (r + g + b) / 3 < 0.3;
+    const metal = /bronze|brass/i.test(p.name + p.material) ? 0.45 : p.kind === "machined" ? 0.3 : dark ? 0.1 : 0.35;
+    const mat = std(lin(r, g, b), { metalness: metal, roughness: dark ? 0.62 : 0.46, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat);
+    if (p.edges) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 32), dark ? edgeMatDark : edgeMat));
+    MESH[p.pid] = mesh;
+    let parent;
+    switch (p.frame) {
+      case "tracker":
+        parent = RA_PIDS.has(p.pid) ? G.ra : WHEEL_PIDS.has(p.pid) ? G.wheel : CAR_PIDS.has(p.pid) ? G.car
+               : WORM_PIDS.has(p.pid) ? G.worm : CPL_PIDS.has(p.pid) ? G.cpl : G.tracker; break;
+      case "seat": parent = G.seat; break;
+      case "az": parent = G.az; break;
+      case "altmotor": parent = G.alt; break;
+      case "nut": parent = G.nut; break;
+      case "azdrive": parent = p.pid === "B29" ? G.spring : G.carrier; break;
+      default: parent = G.base;
+    }
+    parent.add(mesh);
+  }
+  // procedural threads that spin
+  G.t8 = threadedRod(3.3, 4.0, C.T8_LEAD, C.ALT_SCREW[0], C.ALT_SCREW[1], lin(0.6, 0.62, 0.65)); G.alt.add(G.t8);
+  G.m5P = new THREE.Group(); G.m5P.position.set(C.AZ_ARM, 0, C.AZ_DRV_Z); G.base.add(G.m5P);
+  const m5 = threadedRod(1.95, 2.45, C.AZ_M5_PITCH, -45.5, 40, lin(0.6, 0.62, 0.65)); m5.rotation.x = -Math.PI / 2; G.m5P.add(m5);
+
+  buildCameraRig();
+  buildTripod(world);
+}
+
+function buildCameraRig() {
+  const rig = new THREE.Group(); rig.position.set(C.RA_X, C.RA_Y, C.PLATE_Z1); G.ra.add(rig); G.rig = rig;
+  const dark = std(lin(0.13, 0.14, 0.16), { roughness: 0.55, metalness: 0.2 });
+  const darker = std(lin(0.07, 0.075, 0.085), { roughness: 0.7, metalness: 0.05 });
+  const silver = std(lin(0.55, 0.57, 0.6), { metalness: 0.5, roughness: 0.35 });
+  const cyl = (r, h, m) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 40), m); c.rotation.x = Math.PI / 2; return c; };
+  const base = cyl(24, 22, dark); base.position.z = 11; rig.add(base);
+  const neck = cyl(9, 12, silver); neck.position.z = 28; rig.add(neck);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(15, 32, 20), silver); ball.position.z = 46; rig.add(ball);
+  // camera assembly: optical axis +Z, camera up +Y (local)
+  const cam = new THREE.Group(); cam.position.set(0, 0, 46); rig.add(cam); G.cam = cam;
+  const d0 = new THREE.Vector3(Math.sin(15 * D2R) * 0.5, Math.sin(15 * D2R) * 0.866, Math.cos(15 * D2R)).normalize();
+  const xA = new THREE.Vector3(0, 0, 1).cross(d0).normalize(), yA = d0.clone().cross(xA).normalize();
+  cam.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xA, yA, d0));
+  const clamp = new THREE.Mesh(new THREE.BoxGeometry(40, 14, 60), dark); clamp.position.set(0, 14, 0); cam.add(clamp);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(128, 92, 62), darker); body.position.set(0, 67, -8); cam.add(body);
+  const hump = new THREE.Mesh(new THREE.BoxGeometry(52, 26, 50), darker); hump.position.set(0, 124, -8); cam.add(hump);
+  const grip = new THREE.Mesh(new THREE.BoxGeometry(30, 86, 34), darker); grip.position.set(-56, 66, 20); cam.add(grip);
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(34, 34, 168, 48), dark); lens.rotation.x = Math.PI / 2; lens.position.set(0, 62, 23 + 84); cam.add(lens);
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(35, 35, 22, 48), darker); ring.rotation.x = Math.PI / 2; ring.position.set(0, 62, 120); cam.add(ring);
+  const hood = new THREE.Mesh(new THREE.CylinderGeometry(42, 38, 52, 48, 1, true), darker); hood.rotation.x = Math.PI / 2; hood.position.set(0, 62, 217); cam.add(hood);
+  const glass = new THREE.Mesh(new THREE.CircleGeometry(30, 40), std(lin(0.05, 0.08, 0.14), { metalness: 0.8, roughness: 0.1 })); glass.position.set(0, 62, 192); cam.add(glass);
+  G.camAxisLocal = new THREE.Vector3(0, 70, 0);
+}
+
+function buildTripod(world) {
+  const mat = std(lin(0.16, 0.17, 0.19), { roughness: 0.6 });
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(46, 52, 60, 40), mat); head.rotation.x = Math.PI / 2; head.position.z = -30; world.add(head);
+  const top = new THREE.Vector3(0, 0, -55);
+  for (let k = 0; k < 3; k++) {
+    const a = (90 + k * 120) * D2R, foot = new THREE.Vector3(560 * Math.cos(a), 560 * Math.sin(a), -1150);
+    const len = foot.distanceTo(top);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(13, 9, len, 16), mat);
+    leg.position.copy(top).add(foot).multiplyScalar(0.5);
+    leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), foot.clone().sub(top).normalize());
+    world.add(leg);
+  }
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(4200, 72), std(lin(0.05, 0.055, 0.06), { roughness: 1, metalness: 0 }));
+  ground.position.z = -1152; world.add(ground);
+}
+
+// ------------------------------------------------------------------ sky (rendered at infinity)
+const SKY_R = 600;
+const SK = {};
+function dotTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.25, "rgba(255,255,255,.85)"); g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+function buildSky() {
+  SK.root = new THREE.Group(); skyScene.add(SK.root);
+  SK.pole = new THREE.Group(); SK.root.add(SK.pole);
+  SK.stars = new THREE.Group(); SK.pole.add(SK.stars);
+  const tex = dotTexture();
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const classes = [[2600, 2.0, 0.55], [700, 3.2, 0.8], [140, 5.0, 1.0]];
+  for (const [n, size, bright] of classes) {
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const z = rnd() * 2 - 1, a = rnd() * 2 * Math.PI, r = Math.sqrt(1 - z * z);
+      pos.set([SKY_R * r * Math.cos(a), SKY_R * r * Math.sin(a), SKY_R * z], i * 3);
+      const t = rnd(), b = bright * (0.55 + 0.45 * rnd());
+      col.set([b * (0.85 + 0.15 * t), b * 0.9, b * (1.05 - 0.2 * t)], i * 3);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    SK.stars.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: size * Math.min(devicePixelRatio || 1, 2), sizeAttenuation: false, map: tex, transparent: true, depthWrite: false, vertexColors: true })));
+  }
+  // Polaris, 0.65 deg from the pole
+  const pg = new THREE.BufferGeometry(), pr = 0.65 * D2R;
+  pg.setAttribute("position", new THREE.BufferAttribute(new Float32Array([SKY_R * Math.sin(pr), 0, SKY_R * Math.cos(pr)]), 3));
+  SK.stars.add(new THREE.Points(pg, new THREE.PointsMaterial({ size: 9 * Math.min(devicePixelRatio || 1, 2), sizeAttenuation: false, map: tex, transparent: true, depthWrite: false, color: 0xfff3dc })));
+  // celestial pole marker
+  SK.pole.add(ringLine(0.9, 0xf0b35a, 0.9));
+  SK.pole.add(ringLine(4.0, 0xf0b35a, 0.25));
+  // ground below the horizon + horizon glow
+  const capGeo = new THREE.SphereGeometry(SKY_R * 0.97, 64, 16, 0, Math.PI * 2, Math.PI / 2 + 0.004, Math.PI / 2);
+  const cap = new THREE.Mesh(capGeo, new THREE.MeshBasicMaterial({ color: 0x07090b, side: THREE.BackSide, depthWrite: false }));
+  cap.rotation.x = Math.PI / 2; skyScene.add(cap);
+  const gc = document.createElement("canvas"); gc.width = 4; gc.height = 128;
+  const gx = gc.getContext("2d"), gg = gx.createLinearGradient(0, 0, 0, 128);
+  gg.addColorStop(0, "rgba(40,52,78,0)"); gg.addColorStop(1, "rgba(52,66,96,.55)"); gx.fillStyle = gg; gx.fillRect(0, 0, 4, 128);
+  const glow = new THREE.Mesh(new THREE.CylinderGeometry(SKY_R * 0.96, SKY_R * 0.96, SKY_R * 0.22, 96, 1, true),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, side: THREE.BackSide, depthWrite: false }));
+  glow.rotation.x = Math.PI / 2; glow.position.z = SKY_R * 0.11; skyScene.add(glow);
+  // RA-axis cross, live camera field, APA overlays
+  SK.axis = new THREE.Group(); skyScene.add(SK.axis);
+  const cm = new THREE.LineBasicMaterial({ color: 0xff5547 });
+  for (const [a, b] of [[[-1, 0], [1, 0]], [[0, -1], [0, 1]]]) {
+    const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a[0] * 9, a[1] * 9, SKY_R * 0.99), new THREE.Vector3(b[0] * 9, b[1] * 9, SKY_R * 0.99)]);
+    SK.axis.add(new THREE.Line(g, cm));
+  }
+  SK.axis.add(ringLine(0.55, 0xff5547, 1));
+  SK.fov = loopLine(5, 0xf0b35a, 0.95);
+  SK.frames = [0, 1, 2, 3].map(() => loopLine(5, 0xf0b35a, 0.6));
+  SK.circle = loopLine(128, 0xf0b35a, 0.8);
+  SK.err = lineN(40, 0xff5547, 0.9);
+  SK.frames.forEach((f) => (f.visible = false)); SK.circle.visible = SK.err.visible = false;
+}
+function ringLine(deg, color, opacity) {
+  const pts = []; const r = SKY_R * Math.sin(deg * D2R), z = SKY_R * Math.cos(deg * D2R);
+  for (let i = 0; i <= 64; i++) { const a = i / 64 * 2 * Math.PI; pts.push(new THREE.Vector3(r * Math.cos(a), r * Math.sin(a), z)); }
+  return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+}
+function loopLine(n, color, opacity) {
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  const l = new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity })); skyScene.add(l); return l;
+}
+function lineN(n, color, opacity) {
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity })); skyScene.add(l); return l;
+}
+function setLine(line, pts) {
+  const a = line.geometry.attributes.position;
+  pts.forEach((p, i) => a.setXYZ(i, p.x, p.y, p.z)); a.needsUpdate = true; line.geometry.computeBoundingSphere();
+}
+
+// camera optical axis & field in world space
+const _m = new THREE.Matrix4();
+function cameraFrame() {
+  G.cam.updateWorldMatrix(true, false);
+  const q = new THREE.Quaternion(); G.cam.getWorldQuaternion(q);
+  return { dir: new THREE.Vector3(0, 0, 1).applyQuaternion(q), right: new THREE.Vector3(1, 0, 0).applyQuaternion(q), up: new THREE.Vector3(0, 1, 0).applyQuaternion(q) };
+}
+function fieldCorners(f) {
+  const tx = Math.tan(5.15 * D2R), ty = Math.tan(3.43 * D2R), out = [];
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]])
+    out.push(f.dir.clone().addScaledVector(f.right, sx * tx).addScaledVector(f.up, sy * ty).normalize().multiplyScalar(SKY_R * 0.985));
+  out.push(out[0].clone());
+  return out;
+}
+
+// ------------------------------------------------------------------ apply state to the model
+function apply() {
+  const g = altGeom(S.lat);
+  G.seat.rotation.y = -g.tilt;
+  G.alt.position.set(g.A[0], 0, g.A[1]); G.alt.rotation.y = g.gamma;
+  G.nut.position.set(g.B[0], 0, g.B[1]); G.nut.rotation.y = g.gamma;
+  G.t8.rotation.z = (g.s - ALT0.s) / C.T8_LEAD * 2 * Math.PI;
+  G.az.rotation.z = S.az * D2R;
+  const d = azDrive(S.az);
+  G.carrier.position.y = d.yc - AZ0.yc;
+  G.springP.position.y = d.spring_y0;
+  G.springP.scale.y = (34 - d.spring_y0) / (34 - AZ0.spring_y0);
+  G.m5P.rotation.y = (d.yc - AZ0.yc) / C.AZ_M5_PITCH * 2 * Math.PI;
+  G.wheelP.rotation.z = S.ra;
+  G.raP.rotation.z = S.ra + S.slip;
+  G.wormP.rotation.x = -S.ra * C.Z_WHEEL;
+  G.cplP.rotation.x = -S.ra * C.Z_WHEEL;
+  G.carP.rotation.z = S.car;
+  MESH.M04b.position.z = S.knob;
+  // sky
+  SK.root.visible = S.sky;
+  SK.pole.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), poleDir());
+  SK.stars.rotation.z = -S.sid;
+  SK.axis.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), axisDir());
+  scene.updateMatrixWorld(true);
+  setLine(SK.fov, fieldCorners(cameraFrame()));
+  return g;
+}
+
+// ------------------------------------------------------------------ readouts
+function fmtArc(rad) {
+  const m = rad * R2D * 60;
+  if (m < 60) return m.toFixed(m < 10 ? 1 : 0) + "′";
+  const d = Math.floor(m / 60); return d + "° " + String(Math.round(m - d * 60)).padStart(2, "0") + "′";
+}
+let lastHud = 0;
+function hud(g, dtSim) {
+  const now = performance.now(); if (now - lastHud < 120) return; lastHud = now;
+  const err = axisDir().angleTo(poleDir());
+  const e = $("err"); e.textContent = fmtArc(err); e.className = err * R2D * 60 < 2 ? "ok" : "bad";
+  $("status").textContent = S.status;
+  const raH = ((-(S.ra + S.slip) * R2D / 15) % 24 + 24) % 24, h = Math.floor(raH), mm = Math.floor((raH - h) * 60);
+  $("r_ra").textContent = `${h}h ${String(mm).padStart(2, "0")}m`;
+  const rate = S.trackRate || 0;
+  $("r_worm").textContent = (rate * C.Z_WHEEL / (2 * Math.PI) * 60).toFixed(rate * C.Z_WHEEL * 9.55 < 1 ? 3 : 1) + " rpm";
+  $("r_us").textContent = (rate * 1280000 / (2 * Math.PI)).toFixed(2) + " /s";
+  $("r_lat").textContent = S.lat.toFixed(2) + "°";
+  $("r_tilt").textContent = (g.tilt * R2D).toFixed(1) + "°";
+  $("r_s").textContent = g.s.toFixed(1) + " mm";
+  $("r_az").textContent = (S.az >= 0 ? "+" : "−") + Math.abs(S.az).toFixed(2) + "°";
+  $("r_yc").textContent = (azDrive(S.az).yc < 0 ? "−" : "+") + Math.abs(azDrive(S.az).yc).toFixed(1) + " mm";
+  if (document.activeElement !== $("lat")) { $("lat").value = S.lat; }
+  if (document.activeElement !== $("az")) { $("az").value = S.az; }
+  $("latOut").textContent = S.lat.toFixed(1) + "°";
+  $("azOut").textContent = (S.az >= 0 ? "+" : "−") + Math.abs(S.az).toFixed(1) + "°";
+}
+
+// ------------------------------------------------------------------ labels
+const LBL = [];
+function label(text, ref, chapters, cls = "") {
+  const el = document.createElement("div"); el.className = "lbl " + cls;
+  el.innerHTML = cls.includes("card") ? `<span>${text}</span>` : `<i></i><span>${text}</span>`;
+  $("labels").appendChild(el);
+  LBL.push({ el, ref, chapters: new Set(chapters), sky: cls.includes("sky") || cls.includes("card") });
+}
+function buildLabels() {
+  const tp = (x, y, z) => () => G.tracker.localToWorld(new THREE.Vector3(x, y, z));
+  const gp = (grp, x, y, z) => () => grp.localToWorld(new THREE.Vector3(x, y, z));
+  label("Tracker Mk1", tp(47.5, -42.5, 10), ["overview"]);
+  label("Camera + 200 mm lens", gp(G.cam, 0, 62, 150), ["overview", "clutch"]);
+  label("Auto polar align wedge", gp(G.az, 40, -58, 22), ["overview"]);
+  label("Pancake NEMA 17", tp(60, -21, 48), ["drive"]);
+  label("Oldham coupler", tp(35, -21, 36), ["drive", "carriage"]);
+  label("Steel worm", tp(-7.5, -21, 35), ["drive"]);
+  label("Bronze wheel, 100 teeth", tp(-28, 18, 32), ["drive", "clutch"]);
+  label("RA shaft, Ø8 sight bore", tp(C.RA_X, C.RA_Y, 66), ["drive"]);
+  label("Pivot pin", tp(C.PIVOT_X, C.WORM_Y, 17), ["carriage"]);
+  label("Preload spring + set screw", tp(C.SPRING_X, -42.5, C.SPRING_Z), ["carriage"]);
+  label("685 bearings on the carriage", tp(23.3, -21, 35.5), ["carriage"]);
+  label("Clutch knob", tp(C.RA_X + 20, C.RA_Y, 64.5), ["clutch"]);
+  label("Hinge pin", gp(G.az, C.PIN_X, -56, C.PIN_Z), ["altitude"]);
+  label("T8×2 lead screw", gp(G.alt, 0, 0, 115), ["altitude"]);
+  label("Alt motor in trunnion cradle", gp(G.alt, 21, -21, 15), ["altitude"]);
+  label("Nut trunnion", gp(G.nut, 0, -14, 0), ["altitude"]);
+  label("Az motor", gp(G.base, 118, -77, 61), ["azimuth"]);
+  label("Nut carrier + steel ball", gp(G.carrier, 123, AZ0.yc - 5, 50), ["azimuth"]);
+  label("Push lug", gp(G.az, 118, 0, 50), ["azimuth"]);
+  label("Return spring", () => new THREE.Vector3(C.AZ_ARM, 26, C.AZ_DRV_Z + 6), ["azimuth"]);
+  label("Pivot stud", () => new THREE.Vector3(0, 0, 33), ["azimuth"]);
+  label("Clamp knob", () => new THREE.Vector3(0, 35, 33), ["azimuth"]);
+  const all = CH.map((c) => c.id);
+  label("Celestial pole", () => poleDir().multiplyScalar(SKY_R), all, "sky");
+  label("200 mm field", () => cameraFrame().dir.multiplyScalar(SKY_R).add(cameraFrame().up.multiplyScalar(SKY_R * 0.075)), ["track", "apa", "overview"], "sky");
+  for (const [t, v] of [["N", [-1, 0, 0.02]], ["E", [0, 1, 0.02]], ["S", [1, 0, 0.02]], ["W", [0, -1, 0.02]]])
+    label(t, () => new THREE.Vector3(...v).normalize().multiplyScalar(SKY_R), all, "card");
+  SK.frameLbl = [1, 2, 3, 4].map((k) => { label(k < 4 ? `frame ${k}` : "check", () => SK.frameDir[k - 1].clone().multiplyScalar(SKY_R), ["apa"], "sky"); return LBL[LBL.length - 1]; });
+  SK.frameDir = [0, 1, 2, 3].map(() => new THREE.Vector3());
+}
+const _v = new THREE.Vector3();
+function updateLabels(w, h) {
+  for (const L of LBL) {
+    let show = L.chapters.has(S.chapter);
+    if (L.sky && !S.sky) show = false;
+    if (SK.frameLbl && SK.frameLbl.includes(L)) show = show && SK.frames[SK.frameLbl.indexOf(L)].visible;
+    if (show) {
+      _v.copy(L.ref()); _v.project(L.sky ? skyCam : camera);
+      if (_v.z > 1 || _v.z < -1 || Math.abs(_v.x) > 1.05 || Math.abs(_v.y) > 1.05) show = false;
+      else L.el.style.transform = `translate(${((_v.x + 1) / 2 * w).toFixed(1)}px, ${((1 - _v.y) / 2 * h).toFixed(1)}px) translate(-7px,-50%)`;
+    }
+    L.el.hidden = !show;
+  }
+}
+
+// ------------------------------------------------------------------ sim clock, tweens
+const tweens = [];
+const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function tween(ms, fn) { return new Promise((res) => tweens.push({ t0: S.simT, ms: REDUCED ? 1 : ms, fn, res })); }
+function wait(ms) { return tween(ms, () => {}); }
+function runTweens() {
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const tw = tweens[i], t = Math.min(1, (S.simT - tw.t0) / tw.ms);
+    tw.fn(ease(t), t);
+    if (t >= 1) { tweens.splice(i, 1); tw.res(); }
+  }
+}
+function lerpState(to, ms) {
+  const from = {}; for (const k in to) from[k] = S[k];
+  return tween(ms, (e) => { for (const k in to) S[k] = from[k] + (to[k] - from[k]) * e; });
+}
+
+// camera flights (real time, not sim time)
+let flight = null;
+function fly(target, dir, dist, ms = 1400) {
+  const d = (dir.isVector3 ? dir.clone() : new THREE.Vector3(...dir)).normalize();
+  dist *= camera.aspect < 1 ? 1.55 : 1;
+  const toT = target.clone(), toP = target.clone().addScaledVector(d, dist);
+  if (REDUCED) { controls.target.copy(toT); camera.position.copy(toP); return; }
+  flight = { t0: performance.now(), ms, fT: controls.target.clone(), fP: camera.position.clone(), toT, toP };
+}
+function runFlight() {
+  if (!flight) return;
+  const t = Math.min(1, (performance.now() - flight.t0) / flight.ms), e = ease(t);
+  controls.target.lerpVectors(flight.fT, flight.toT, e);
+  camera.position.lerpVectors(flight.fP, flight.toP, e);
+  if (t >= 1) flight = null;
+}
+
+// ------------------------------------------------------------------ chapters
+let apaToken = 0;
+const tl = (x, y, z) => G.tracker.localToWorld(new THREE.Vector3(x, y, z));
+const tdir = (x, y, z) => new THREE.Vector3(x, y, z).applyQuaternion(G.tracker.getWorldQuaternion(new THREE.Quaternion()));
+const VIEWS = {
+  overview: () => [new THREE.Vector3(-10, 0, 190), [0.9, -1.15, 0.42], 1250],
+  drive: () => [tl(2, -14, 30), tdir(-0.15, -1, 0.5), 290],
+  carriage: () => [tl(0, -22, 24), tdir(0.08, -0.5, 1), 260],
+  clutch: () => [tl(C.RA_X, C.RA_Y, 95), tdir(0.15, -1, 0.25), 640],
+  altitude: () => [new THREE.Vector3(45, 0, 95), [0.08, -1, 0.1], 620],
+  azimuth: () => [new THREE.Vector3(85, -15, 30), [0.75, -0.55, 0.95], 400],
+  apa: () => [new THREE.Vector3(-230, 0, 640), [0.66, 0.14, -0.74], 1450],
+  track: () => [new THREE.Vector3(-230, 0, 640), [0.66, 0.14, -0.74], 1450],
+};
+function setChapter(id, flyCam = true) {
+  const ch = CH.find((c) => c.id === id); if (!ch) return;
+  S.chapter = id; S.manual = false; apaToken++;
+  tweens.length = 0; S.status = "";
+  document.querySelectorAll("#chapters button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.id === id)));
+  const i = CH.indexOf(ch);
+  $("chapterBody").innerHTML =
+    `<h2>${ch.h}</h2>${ch.p.map((t) => `<p>${t}</p>`).join("")}` +
+    `<dl class="facts">${ch.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` +
+    `<p class="try">${ch.tryText}</p>` +
+    `<div class="nav">${ch.replay ? '<button class="btn primary" id="replay">Run it again</button>' : ""}` +
+    `${i < CH.length - 1 ? `<button class="btn" id="next">Next: ${CH[i + 1].name}</button>` : '<button class="btn" id="next">Back to start</button>'}</div>`;
+  $("next").onclick = () => setChapter(CH[(i + 1) % CH.length].id);
+  if (ch.replay) $("replay").onclick = () => setChapter(id, false);
+  // per-chapter look
+  setXray(["drive", "carriage", "clutch"].includes(id));
+  G.rig.visible = !["drive", "carriage", "azimuth"].includes(id);
+  SK.frames.forEach((f) => (f.visible = false)); SK.circle.visible = SK.err.visible = false;
+  S.slip = 0; S.knob = 0; S.car = 0;
+  if (id !== "apa" && Math.abs(S.az - S.poleAz) + Math.abs(S.lat - S.poleLat) > 0.01 && !["altitude", "azimuth"].includes(id)) lerpState({ lat: S.poleLat, az: S.poleAz }, 900);
+  if (flyCam) { const [t, d, r] = VIEWS[id](); fly(t, d, r); }
+  if (id === "apa") runAPA();
+}
+function setXray(on) {
+  S.xray = on; $("xray").setAttribute("aria-pressed", String(on));
+  for (const pid of XRAY) { const m = MESH[pid]; if (!m) continue; m.material.transparent = on; m.material.opacity = on ? 0.14 : 1; m.material.depthWrite = !on; m.material.needsUpdate = true; }
+}
+
+// the auto polar align routine
+async function runAPA() {
+  const tok = apaToken, alive = () => tok === apaToken;
+  S.poleLat = SITE_LAT; S.poleAz = 3.1;
+  await lerpState({ lat: SITE_LAT - 2.4, az: 0, ra: 0, sid: 0 }, 900); if (!alive()) return;
+  S.status = "Rough setup: tripod pointed about north";
+  await wait(1600); if (!alive()) return;
+  const caps = [];
+  for (let k = 0; k < 3; k++) {
+    S.status = `Frame ${k + 1} of 3: shoot and plate solve`;
+    shoot(k); caps.push(cameraFrame().dir); await wait(1100); if (!alive()) return;
+    if (k < 2) { S.status = "Turning RA by 30°"; await lerpState({ ra: S.ra - 30 * D2R }, 1800); if (!alive()) return; }
+  }
+  S.status = "Solve: the circle's centre is the real RA axis";
+  const n = axisDir(), pts = [];
+  for (let i = 0; i < 128; i++) pts.push(caps[0].clone().applyAxisAngle(n, i / 128 * 2 * Math.PI).multiplyScalar(SKY_R * 0.985));
+  setLine(SK.circle, pts); SK.circle.visible = true;
+  const P = poleDir(), ep = [];
+  for (let i = 0; i < 40; i++) ep.push(n.clone().lerp(P, i / 39).normalize().multiplyScalar(SKY_R * 0.985));
+  setLine(SK.err, ep); SK.err.visible = true;
+  await wait(2600); if (!alive()) return;
+  S.status = `Altitude motor: +${(S.poleLat - S.lat).toFixed(2)}°`;
+  await lerpState({ lat: S.poleLat - 0.004 }, 2600); if (!alive()) return;
+  S.status = `Azimuth motor: +${(S.poleAz - S.az).toFixed(2)}°`;
+  await lerpState({ az: S.poleAz + 0.008 }, 2600); if (!alive()) return;
+  SK.circle.visible = SK.err.visible = false;
+  S.status = "Turning RA back";
+  await lerpState({ ra: 0 }, 2000); if (!alive()) return;
+  S.status = "Check frame: error under 2′"; shoot(3);
+  await wait(2200); if (!alive()) return;
+  S.status = "Aligned. Starting sidereal tracking";
+  SK.frames.forEach((f) => (f.visible = false));
+  S.apaDone = true;
+}
+function shoot(k) {
+  const f = $("flash"); f.style.transition = "none"; f.style.opacity = "0.35";
+  requestAnimationFrame(() => { f.style.transition = ""; f.style.opacity = "0"; });
+  const fr = cameraFrame(); setLine(SK.frames[k], fieldCorners(fr).slice(0, 5)); SK.frames[k].visible = true;
+  SK.frameDir[k].copy(fr.dir).add(fr.up.clone().multiplyScalar(-0.075)).normalize();
+}
+
+// per-frame demo motion
+function demo(dtSim) {
+  const t = S.simT / 1000;
+  const tracking = ["overview", "drive", "carriage", "track"].includes(S.chapter) || (S.chapter === "apa" && S.apaDone);
+  S.trackRate = 0;
+  if (tracking && S.playing) {
+    const w = SIDEREAL * S.warp;
+    S.trackRate = SIDEREAL;
+    S.sid += w * dtSim / 1000; S.ra -= w * dtSim / 1000;
+    if (S.sid > 50 * D2R && !tweens.length) { S.status = "Looping the demo"; lerpState({ sid: 0, ra: 0 }, 1500).then(() => (S.status = "")); }
+  }
+  if (S.chapter !== "apa") S.apaDone = false;
+  if (S.chapter === "carriage") S.car = 1.3 * D2R * Math.max(0, Math.sin(t * 2.6));
+  if (S.chapter === "clutch") {
+    const c = (t % 7) / 7;
+    S.knob = c < 0.12 ? c / 0.12 * 3 : c < 0.78 ? 3 : c < 0.9 ? (0.9 - c) / 0.12 * 3 : 0;
+    S.slip = c < 0.15 ? 0 : c < 0.45 ? -ease((c - 0.15) / 0.3) * 70 * D2R : c < 0.75 ? -(1 - ease((c - 0.45) / 0.3)) * 70 * D2R : 0;
+    S.status = c < 0.12 ? "Loosening the knob" : c < 0.78 ? "Knob loose: camera swings, wheel stays" : c < 0.9 ? "Tightening the knob" : "Knob tight: wheel drives the camera";
+  }
+  if (!S.manual) {
+    if (S.chapter === "altitude") { S.lat = 40 + 20 * Math.sin(t * 0.55); S.status = "Lead screw driving the seat plate"; }
+    if (S.chapter === "azimuth") { S.az = 8 * Math.sin(t * 0.7); S.status = "M5 screw pushing the lug"; }
+  }
+}
+
+// ------------------------------------------------------------------ UI wiring
+function buildUI() {
+  $("chapters").innerHTML = CH.map((c) => `<li><button type="button" data-id="${c.id}"><b>${String(c.n).padStart(2, "0")}</b><span>${c.name}</span></button></li>`).join("");
+  document.querySelectorAll("#chapters button").forEach((b) => (b.onclick = () => setChapter(b.dataset.id)));
+  const play = $("play");
+  const setPlay = (on) => { S.playing = on; play.textContent = on ? "Pause" : "Play"; play.setAttribute("aria-pressed", String(on)); };
+  setPlay(S.playing);
+  play.onclick = () => setPlay(!S.playing);
+  $("warp").onchange = (e) => (S.warp = +e.target.value);
+  $("lat").oninput = (e) => { S.manual = true; if (S.chapter === "apa") apaToken++; tweens.length = 0; S.lat = +e.target.value; S.status = "Latitude set by hand"; };
+  $("az").oninput = (e) => { S.manual = true; if (S.chapter === "apa") apaToken++; tweens.length = 0; S.az = +e.target.value; S.status = "Azimuth set by hand"; };
+  $("xray").onclick = () => setXray(!S.xray);
+  $("skyBtn").onclick = () => { S.sky = !S.sky; $("skyBtn").setAttribute("aria-pressed", String(S.sky)); };
+  addEventListener("keydown", (e) => { if (e.code === "Space" && e.target === document.body) { e.preventDefault(); setPlay(!S.playing); } });
+}
+
+// ------------------------------------------------------------------ main loop
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = skyCam.aspect = w / h; camera.updateProjectionMatrix(); skyCam.updateProjectionMatrix();
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(100, now - last); last = now;
+  const dtSim = S.playing ? dt : 0;
+  S.simT += dtSim;
+  runTweens(); demo(dtSim); runFlight(); controls.update();
+  const g = apply();
+  skyCam.quaternion.copy(camera.quaternion); skyCam.fov = camera.fov;
+  renderer.clear();
+  if (S.sky) renderer.render(skyScene, skyCam);
+  renderer.clearDepth();
+  renderer.render(scene, camera);
+  updateLabels(canvas.clientWidth, canvas.clientHeight);
+  hud(g, dtSim);
+  requestAnimationFrame(frame);
+}
+
+async function loadPack(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status);
+  const b64 = (await r.text()).trim(), bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return await new Response(stream).arrayBuffer();
+}
+async function start() {
+  try {
+    const [meta, buf] = await Promise.all([fetch("model.json").then((r) => { if (!r.ok) throw new Error("model.json " + r.status); return r.json(); }),
+                                            loadPack("model.txt")]);
+    buildModel(meta, buf); buildSky(); buildUI(); buildLabels();
+    addEventListener("resize", resize); resize();
+    apply();
+    setChapter("overview", false);
+    const [t, d, r] = VIEWS.overview(); controls.target.copy(t); camera.position.copy(t.clone().addScaledVector(new THREE.Vector3(...d).normalize(), r * (camera.aspect < 1 ? 1.55 : 1)));
+    $("loading").hidden = true;
+    requestAnimationFrame(frame);
+  } catch (err) {
+    $("loading").textContent = "Could not load the model files (" + err.message + "). Reload the page to try again.";
+    console.error(err);
+  }
+}
+start();
+})();
+</script>

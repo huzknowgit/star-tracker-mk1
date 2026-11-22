@@ -1,0 +1,6 @@
+* text=auto
+*.png binary
+*.step linguist-generated -diff
+cad/out/report.json linguist-generated
+web/model.txt linguist-generated -diff
+web/model.json linguist-generated -diff

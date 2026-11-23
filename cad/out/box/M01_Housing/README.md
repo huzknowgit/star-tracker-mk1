@@ -7,7 +7,7 @@ Housing. Carries the bottom RA bearing, the worm carriage on its pivot, the moto
 | Kind | machined |
 | Material | 6061-T6 |
 | Envelope | 95.0 x 85.0 x 48.0 mm |
-| Mass | 409.6 g |
+| Mass | 409.4 g |
 | Motion group | `ground`: the RA output, the wheel, the carriage and the worm turn inside it |
 | Smallest running clearance | 2.00 mm to B08r NEMA 17 shaft |
 
@@ -21,7 +21,8 @@ Housing. Carries the bottom RA bearing, the worm carriage on its pivot, the moto
 - Circlip groove 33.7 x 1.3 for DIN 472-32, top of groove = bearing top
 - Pivot: M3 tap 6 deep for the shoulder screw
 - Motor face: 22.5 x 2.2 spigot pocket, 4 x M3 clearance on a 31 square
-- Tripod: 3/8"-16 (helicoil recommended) and 1/4"-20 in the floor
+- Tripod: 3/8"-16 and 1/4"-20 in the floor, tapped direct 9 deep (no room for a Helicoil)
+- Lid dowels G1/G2: 3 x 10 m6 pressed 6 deep, 4 proud. Cavity R4 x 38 deep: Ø6 end mill, 40 reach
 
 ## Mates (measured on the CAD)
 
@@ -30,6 +31,7 @@ Housing. Carries the bottom RA bearing, the worm carriage on its pivot, the moto
 | B04 6002-2RS bearing (bottom) | contact | 0.0 | 0 | yes |
 | B21 Internal circlip DIN 472-32 | contact | 0.0 | 0 | yes |
 | M02 Lid | contact | 0.0 | 0 | yes |
+| B60 Lid dowel pins 3x10 m6 (2) | contact | 0.0 | 0 | yes |
 | M05 Worm carriage | contact | 0.0 | 0 | yes |
 | B13 Pivot shoulder screw M3, 4x6 shoulder | contact | 0.0 | 0 | yes |
 | B15 M5 preload set screw | contact | 0.0 | 0 | yes |

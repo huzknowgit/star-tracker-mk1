@@ -18,6 +18,7 @@ SAE 841 oil-impregnated bronze, 20 OD x 15 ID x 6.
 ## Fits and features
 
 - Press into the wheel; 15 H7 on a 15 g6 journal
+- If the bought wheel needs boring to 20, indicate on the teeth, not the hub
 
 ## Mates (measured on the CAD)
 

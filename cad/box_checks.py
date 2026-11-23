@@ -28,7 +28,7 @@ from build123d import Location, Pos, Rot  # noqa: E402
 # either be a declared mate (touching on purpose) or keep a running clearance.
 GROUPS = {
     # ground: the box, the lid, the motor stator, everything screwed to them
-    "ground": {"M01", "M02", "B08s", "B13", "B15", "B21",
+    "ground": {"M01", "M02", "B08s", "B13", "B15", "B21", "B60",
                "E01", "E02", "E03", "E04", "E05"},
     # RA output: shaft and everything clamped to it by the preload nut and the clutch
     "ra": {"M03", "M03b", "M04", "M04b", "B09", "B10", "B11", "B12", "B16"},
@@ -66,7 +66,7 @@ MATES = [
     ("B21", "M01", "contact"),
     ("M04", "M03", "contact"),
     # lid on box
-    ("M02", "M01", "contact"),
+    ("M02", "M01", "contact"), ("B60", "M01", "contact"), ("B60", "M02", "contact"),
     # worm carriage
     ("M05", "B13", "running"), ("M05", "M01", "contact"),
     ("B06", "M05", "contact"), ("B07", "M05", "contact"),
@@ -165,7 +165,7 @@ def check_solids():
     for pid, p in parts().items():
         s = p.shape
         n = len(s.solids())
-        if not s.is_valid or s.volume <= 0 or (n != 1 and pid not in ("E05", "B14", "B16")):
+        if not s.is_valid or s.volume <= 0 or (n != 1 and pid not in ("E05", "B14", "B16", "B60")):
             bad.append(dict(pid=pid, valid=s.is_valid, volume=round(s.volume, 3), solids=n))
     return bad
 
@@ -396,6 +396,8 @@ def housing_holes():
         H.append((f"wedge M5 y{y:+g}", 4.2 / 2, -34, y, 0, 8, "bottom"))
     for (x, y) in st.BOARD_STANDOFFS:
         H.append((f"standoff M2.5 ({x:g},{y:g})", 1.05, x, y, st.FLOOR - 5, st.FLOOR, "top"))
+    for (x, y) in getattr(st, "LID_DOWELS", ()):
+        H.append((f"lid dowel ({x:g},{y:g})", st.DOWEL_R, x, y, st.HZ - st.DOWEL_DEPTH, st.HZ, "top"))
     if hasattr(st, "PIVOT_TAP_Z0"):
         H.append(("pivot screw M3", 1.25, st.PIVOT_X, st.WORM_Y, st.PIVOT_TAP_Z0, st.FLOOR, "top"))
     return H

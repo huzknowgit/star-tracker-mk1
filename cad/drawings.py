@@ -444,12 +444,14 @@ def draw_M01(pdf):
     tags = []
     for i, (x, y) in enumerate(st.LID_SCREWS):
         tags.append((f"A{i + 1}", T, (x, y, st.HZ), "M3 x 0.5, tap 2.5 x 12, thread 10"))
-    tags += [("B1", T, (24, 9, 0), "3/8\"-16 UNC from bottom, 9 deep (Helicoil)"),
+    tags += [("B1", T, (24, 9, 0), "3/8\"-16 UNC from bottom, tap direct 9 deep"),
              ("B2", T, (24, -22, 0), "1/4\"-20 UNC from bottom, 9 deep"),
              ("C1", T, (-34, 30, 0), "M5 x 0.8 from bottom, tap 4.2, 8 deep"),
              ("C2", T, (-34, -30, 0), "M5 x 0.8 from bottom, tap 4.2, 8 deep")]
     for i, (x, y) in enumerate(st.BOARD_STANDOFFS):
         tags.append((f"D{i + 1}", T, (x, y, st.FLOOR), "M2.5 on floor, tap 2.1, 5 deep"))
+    for i, (x, y) in enumerate(st.LID_DOWELS):
+        tags.append((f"G{i + 1}", T, (x, y, st.HZ), f"Ø3 H7 ream, {fmt(st.DOWEL_DEPTH)} deep (press 3 m6 dowel)"))
     tags += [("E1", T, (st.PIVOT_X, st.WORM_Y, st.FLOOR), f"M3 on floor, tap 2.5, {fmt(st.FLOOR - st.PIVOT_TAP_Z0)} deep"),
              ("F1", T, (rx, ry, 0), f"RA: Ø28 thru, Ø32 K7 from z {fmt(st.BOT_SEAT_Z0)}")]
     for (tag, v, p, d) in tags:
@@ -497,13 +499,15 @@ def draw_M02(pdf):
            suffix=" seat depth")
     dat = (X0, Y0, 0)
     for i, (x, y) in enumerate(st.LID_SCREWS):
-        sh.hole(f"A{i + 1}", T, (x, y, st.LID_Z1), "Ø3.4 thru, c'bore Ø5.8 x 3.2", dat)
+        sh.hole(f"A{i + 1}", T, (x, y, st.LID_Z1), "Ø3.4 thru, c'bore Ø6 x 3.2", dat)
     names = ["N/S toggle", "Rate button", "Rewind button", "LED"]
     for i, (x, y, r) in enumerate(st.LID_CONTROLS):
         sh.hole(f"B{i + 1}", T, (x, y, st.LID_Z1), f"Ø{fmt(2 * r)} thru ({names[i]})", dat)
     sh.hole("C1", T, (rx, ry, st.LID_Z1), "RA: Ø32 H7 x 9.3 deep from top, Ø28 thru", dat)
+    for i, (x, y) in enumerate(st.LID_DOWELS):
+        sh.hole(f"D{i + 1}", T, (x, y, st.LID_Z1), "Ø3 G7 thru, ream (dowel, slip fit)", dat)
     std_notes(sh, "M02", ["Hole positions: hole table, from datum corner (lower-left of TOP view).",
-                          "Bore the Ø32 seat with the outside profile so it lines up with the housing seat (0.02)."])
+                          "Ream D1/D2 first, then bore the Ø32 seat located on them, so it lines up with the housing seat (0.02)."])
     sh.frame()
     sh.save(pdf)
 
@@ -562,7 +566,7 @@ def draw_M03(pdf):
            [(15.0, st.BOT_SEAT_Z0, st.BOSS_TOP, "k5"), (19.0, st.BOSS_TOP, st.SHOULDER_Z1, ""),
             (15.0, st.SHOULDER_Z1, st.TOP_BRG_Z0 + st.B6002[2], "g6"), (12.0, st.KNOB_Z1, st.SPIGOT_Z1, "h7")],
            extra_dims=extra,
-           notes=["Turn between centres; journals concentric to 0.01 TIR.",
+           notes=["Turn between centres (60 deg centre chamfers on both ends of the Ø8 bore); journals concentric to 0.01 TIR.",
                   "Thread relief grooves 1 x 0.5 deep at each thread end (not modelled)."])
 
 
@@ -620,7 +624,7 @@ def draw_M05(pdf):
     wy, wz = st.WORM_Y, st.WORM_Z
     sh.cut_marker(T, (x0, wy, st.CAR_BASE_Z1), (x1, wy, st.CAR_BASE_Z1), "A", look=(0, 1))
     sh.axis_line(F, (x0, wy, wz), (x1, wy, wz))
-    zt = wz + 6.5
+    zt = st.UPRIGHT_Z1
     sh.dim(T, (x0, y1, 0), (x1, y1, 0), "h", 9)
     sh.dim(T, (x0, y0, 0), (x0, y1, 0), "v", -10)
     (ul0, ul1), (ur0, ur1) = st.UPRIGHTS
@@ -637,7 +641,7 @@ def draw_M05(pdf):
     sh.lead(F, (st.BRG_X[1][1] - 2.5, wy, wz + 5.5), "Ø11 K6 x 5 deep from outside", 12, 16)
     sh.dim(R, (x1, -28.5, zt), (x1, -13.5, zt), "h", 8)
     dat = (x0, y0, st.FLOOR)
-    sh.hole("A1", T, (st.PIVOT_X, wy, st.CAR_BASE_Z1), f"Ø{fmt(2 * st.PIVOT_HOLE_R)} H8 thru (pivot, Ø4 shoulder)", dat)
+    sh.hole("A1", T, (st.PIVOT_X, wy, st.CAR_BASE_Z1), f"Ø{fmt(2 * st.PIVOT_HOLE_R)} H7 thru, ream (pivot, Ø4 shoulder)", dat)
     sh.hole("B1", T, (st.SPRING_X, y0, st.SPRING_Z), f"Ø5 x 4 deep in -Y face, Z {fmt(st.SPRING_Z - st.FLOOR)}", dat)
     std_notes(sh, "M05", ["Line-bore Ø8.5 through both uprights in one pass; counterbore each side, indicating on the Ø8.5.",
                           "Counterbores coaxial within 0.01, square to their shoulders within 0.01.",
@@ -676,7 +680,8 @@ def draw_M07a(pdf):
         sh.dim(F, (x0 + 3.8, y, z + 6), (x0 + 5, y, z + 6), "h", 13, text="1.2 slot depth")
         sh.dim(R, (x0 + 5, y - 6, z), (x0 + 5, y + 6, z), "h", -14, prefix="Ø")
         sh.dim(R, (x0 + 5, y, z - 2.5), (x0 + 5, y, z + 2.5), "v", 16, prefix="Ø", tol="H7")
-        sh.dim(F, (x0 + 5, y, z - 1.5), (x0 + 5, y, z + 1.5), "v", 8, text="3.0 slot", tol="+0.05/0")
+        sh.dim(F, (x0 + 5, y, z - 1.5), (x0 + 5, y, z + 1.5), "v", 8, text="3.0 slot", tol="+0.02/0")
+        sh.lead(V["top"], (x0 + 1.9, y + 1.25, z + 6), "M3 set screw, tap Ø2.5", 14, 10)
     oldham("M07a", "Oldham hub, worm side", "6061-T6", d,
            ["M3 set screw radial at mid-length, 90 deg from the slot.", "Slot runs across Y (parallel to the carriage swing)."])
 
@@ -690,9 +695,10 @@ def draw_M07b(pdf):
         sh.dim(F, (a - 1, y, z + 6), (a + 2.6, y, z + 6), "h", 8, text="3.6 overall")
         sh.dim(F, (a, y, z - 6), (a + 1.6, y, z - 6), "h", -8, text="1.6 disc")
         sh.dim(R, (a, y - 6, z), (a, y + 6, z), "h", -14, prefix="Ø")
-        sh.dim(R, (a, y + 8, z - 1.4), (a, y + 8, z + 1.4), "v", 4, text="2.8 tongue", tol="-0.05/-0.1")
+        tw = st.OLD_TONGUE_W / 2
+        sh.dim(R, (a, y + 8, z - tw), (a, y + 8, z + tw), "v", 4, text="3.0 tongue", tol="-0.02/-0.04")
     oldham("M07b", "Oldham disc", "Delrin (acetal)", d,
-           ["Tongues 1.0 high at 90 deg on opposite faces; slide fit in the hub slots, no shake."])
+           ["Tongues 1.0 high at 90 deg on opposite faces; fit each tongue to its own slot."])
 
 
 def draw_M07c(pdf):
@@ -704,7 +710,8 @@ def draw_M07c(pdf):
         sh.dim(F, (h0, y, z + 6), (h0 + 5, y, z + 6), "h", 6)
         sh.dim(R, (h0, y - 6, z), (h0, y + 6, z), "h", -14, prefix="Ø")
         sh.dim(R, (h0, y, z - 2.5), (h0, y, z + 2.5), "v", 16, prefix="Ø", tol="H7")
-        sh.dim(R, (h0, y - 1.5, z + 6), (h0, y + 1.5, z + 6), "h", 6, text="3.0 slot", tol="+0.05/0")
+        sh.dim(R, (h0, y - 1.5, z + 6), (h0, y + 1.5, z + 6), "h", 6, text="3.0 slot", tol="+0.02/0")
+        sh.lead(F, (h0 + 3.1, y, z + 1.25), "M3 set screw, tap Ø2.5", 14, 14)
     oldham("M07c", "Oldham hub, motor side", "6061-T6", d,
            ["M3 set screw radial at mid-length onto the motor shaft flat.", "Slot runs across Z, 3.0 wide x 1.2 deep."])
 

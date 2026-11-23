@@ -13,14 +13,14 @@ RA shaft. Hollow (8 mm sight bore), carries both 6002s, the wheel stack, the clu
 
 ## Make / buy
 
-416 stainless (non-magnetic 303 if you'll use a phone compass) or 6061, 25 bar. Turn between centres; bore 8 through; thread M14x1 bottom, M15x1 at the knob.
+416 stainless (non-magnetic 303 if you'll use a phone compass) or 6061, 25 bar. Turn between centres (60 deg centre chamfers on both ends of the 8 bore); bore 8 through; thread M14x1 bottom, M15x1 at the knob.
 
 ## Fits and features
 
 - Bottom journal 15 k5 (press into the bottom 6002)
 - Top journal 15 g6 (slides into the floating top 6002, passes over the M15x1 thread)
 - Shoulder 19 for the clutch stack; spigot 12 h7 for the plate
-- 3 mm cross hole at z 71.5 for the two drive pins
+- 3 mm cross hole 68.5 from the bottom end for the two drive pins
 
 ## Mates (measured on the CAD)
 

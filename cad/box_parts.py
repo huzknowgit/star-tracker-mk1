@@ -35,19 +35,23 @@ INFO = {
              "Circlip groove 33.7 x 1.3 for DIN 472-32, top of groove = bearing top",
              "Pivot: M3 tap 6 deep for the shoulder screw",
              "Motor face: 22.5 x 2.2 spigot pocket, 4 x M3 clearance on a 31 square",
-             "Tripod: 3/8\"-16 (helicoil recommended) and 1/4\"-20 in the floor"]),
+             "Tripod: 3/8\"-16 and 1/4\"-20 in the floor, tapped direct 9 deep (no room for a Helicoil)",
+             "Lid dowels G1/G2: 3 x 10 m6 pressed 6 deep, 4 proud. Cavity R4 x 38 deep: Ø6 end mill, 40 reach"]),
     "M02": ("Lid. Holds the top RA bearing, carries the switches/LED, closes the box.",
-            "6061-T6 plate 100 x 90 x 14 (lid + 4 mm boss). Bore the seat right through the boss from the top.",
+            "6061-T6 plate 100 x 90 x 14 (lid + 4 mm boss). Ream the dowel holes, then bore the seat right through "
+            "the boss from the top, located on the dowels, so it lines up with the housing seat.",
             ["6002 seat 32 H7: the top bearing floats axially, 0.3 mm free below its outer ring",
-             "5 x M3 counterbored clearance holes on the housing's tap pattern"]),
+             "5 x M3 counterbored clearance holes on the housing's tap pattern (c'bore 6.0 x 3.2)",
+             "2 x Ø3 H7 dowel holes, slip fit on the housing dowels"]),
     "M03": ("RA shaft. Hollow (8 mm sight bore), carries both 6002s, the wheel stack, the clutch thread and the "
             "output plate spigot.",
-            "416 stainless (non-magnetic 303 if you'll use a phone compass) or 6061, 25 bar. Turn between centres; "
+            "416 stainless (non-magnetic 303 if you'll use a phone compass) or 6061, 25 bar. Turn between centres "
+            "(60 deg centre chamfers on both ends of the 8 bore); "
             "bore 8 through; thread M14x1 bottom, M15x1 at the knob.",
             ["Bottom journal 15 k5 (press into the bottom 6002)",
              "Top journal 15 g6 (slides into the floating top 6002, passes over the M15x1 thread)",
              "Shoulder 19 for the clutch stack; spigot 12 h7 for the plate",
-             "3 mm cross hole at z 71.5 for the two drive pins"]),
+             "3 mm cross hole 68.5 from the bottom end for the two drive pins"]),
     "M03b": ("Clutch spacer sleeve. Passes the knob's clamp force from the top bearing's inner ring down to the "
              "friction washers.", "6061-T6 tube 20 OD.", ["Bore 15.2, slides on the shaft"]),
     "M04": ("Output plate. The ball head or the phone cradle screws onto its 3/8\"-16 thread; it is pinned to the "
@@ -62,16 +66,17 @@ INFO = {
             "6061-T6 75 x 20 x 30. Line-bore 8.5 through both uprights, then counterbore 11 x 5 from each "
             "outside face (two setups, indicate on the 8.5 bore).",
             ["685 counterbores 11 K6, 5 deep, 1 mm shoulders: the bearings locate one each way",
-             "Pivot bore 4.1 on the 4 mm shoulder (running fit)",
+             "Pivot bore 4 H7, reamed: at most 0.02 play on the shoulder screw (play here lets the worm slide along its axis)",
              "Spring pocket 5 x 4 deep at the free end"]),
     "M06": ("Clutch bushing. Bronze sleeve in the wheel bore; the wheel spins on it when the clutch is loose.",
-            "SAE 841 oil-impregnated bronze, 20 OD x 15 ID x 6.", ["Press into the wheel; 15 H7 on a 15 g6 journal"]),
+            "SAE 841 oil-impregnated bronze, 20 OD x 15 ID x 6.", ["Press into the wheel; 15 H7 on a 15 g6 journal",
+             "If the bought wheel needs boring to 20, indicate on the teeth, not the hub"]),
     "M07a": ("Oldham hub, worm side. Clamps on the worm shaft; slot along Y so the carriage can swing.",
-             "6061-T6 12 round x 5.", ["5 H7 bore + M3 set screw", "Slot 3.0 wide x 1.2 deep across the face"]),
+             "6061-T6 12 round x 5.", ["5 H7 bore + M3 set screw", "Slot 3.0 +0.02/0 wide x 1.2 deep across the face"]),
     "M07b": ("Oldham disc. Two tongues at 90 deg; takes the small offset between the carriage and the motor.",
-             "Delrin 12 round x 3.6.", ["Tongues 1.0 x 2.8, slide fit in the hub slots"]),
+             "Delrin 12 round x 3.6.", ["Tongues 1.0 x 3.0 -0.02/-0.04: 0.02-0.06 play in the hub slots"]),
     "M07c": ("Oldham hub, motor side. Clamps on the 5 mm motor shaft.", "6061-T6 12 round x 5.",
-             ["5 H7 bore + M3 set screw", "Slot 3.0 wide x 1.2 deep across the face"]),
+             ["5 H7 bore + M3 set screw", "Slot 3.0 +0.02/0 wide x 1.2 deep across the face"]),
     "B01": ("Worm wheel, m0.5 x 100T bronze (bought). The RA gear: one worm turn = 3.6 deg of RA.", "Bought.",
             ["Bore 20 for the M06 bushing", "Face 6, mid-plane on the worm axis"]),
     "B02": ("Worm, m0.5 single start (bought). Self-locking (lead 2.9 deg < friction 6.1 deg).", "Bought.",
@@ -100,6 +105,8 @@ INFO = {
             "inner ring.", "Steel, turn from 10 bar; M3 set screw.", []),
     "B20": ("Shim washer between the right 685 inner ring and the Oldham hub.", "Steel 7 x 5.1 x 0.7.", []),
     "B21": ("DIN 472-32 internal circlip over the bottom 6002: stops the RA cartridge lifting out.", "Bought.", []),
+    "B60": ("Two 3 x 10 m6 dowel pins: press into the housing wall tops, slip into the lid, so the top RA "
+            "bearing lines up with the bottom one.", "Bought (ISO 8734).", []),
     "E01": ("Perfboard carrying the ESP32-C3, TMC2209 and USB-C breakout.", "Bought.", []),
     "E02": ("ESP32-C3 SuperMini.", "Bought.", []),
     "E03": ("TMC2209 stepper driver (under the board).", "Bought.", []),

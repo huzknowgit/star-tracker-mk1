@@ -18,7 +18,7 @@ Bought (ISO 7379 4x6 M3).
 
 | With | Kind | Gap mm | Overlap mm3 | OK |
 |---|---|---|---|---|
-| M05 Worm carriage | running | 0.05 | 0 | yes |
+| M05 Worm carriage | running | 0.0 | 0 | yes |
 | M01 Housing | contact | 0.0 | 0 | yes |
 
 ![B13](B13.png)

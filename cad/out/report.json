@@ -54,8 +54,8 @@
       "kind": "machined",
       "material": "6061-T6",
       "frame": "tracker",
-      "volume_cm3": 151.7,
-      "mass_g_alu": 409.6
+      "volume_cm3": 151.61,
+      "mass_g_alu": 409.4
     },
     {
       "id": "M02",
@@ -63,8 +63,8 @@
       "kind": "machined",
       "material": "6061-T6",
       "frame": "tracker",
-      "volume_cm3": 59.27,
-      "mass_g_alu": 160.0
+      "volume_cm3": 59.13,
+      "mass_g_alu": 159.7
     },
     {
       "id": "M03",
@@ -108,8 +108,8 @@
       "kind": "machined",
       "material": "6061-T6",
       "frame": "tracker",
-      "volume_cm3": 9.25,
-      "mass_g_alu": 25.0
+      "volume_cm3": 9.61,
+      "mass_g_alu": 26.0
     },
     {
       "id": "M06",
@@ -126,8 +126,8 @@
       "kind": "machined",
       "material": "6061-T6",
       "frame": "tracker",
-      "volume_cm3": 0.44,
-      "mass_g_alu": 1.2
+      "volume_cm3": 0.42,
+      "mass_g_alu": 1.1
     },
     {
       "id": "M07b",
@@ -144,8 +144,8 @@
       "kind": "machined",
       "material": "6061-T6",
       "frame": "tracker",
-      "volume_cm3": 0.44,
-      "mass_g_alu": 1.2
+      "volume_cm3": 0.42,
+      "mass_g_alu": 1.1
     },
     {
       "id": "B01",
@@ -335,6 +335,15 @@
       "frame": "tracker",
       "volume_cm3": 0.37,
       "mass_g_alu": 1.0
+    },
+    {
+      "id": "B60",
+      "name": "Lid dowel pins 3x10 m6 (2)",
+      "kind": "bought",
+      "material": "",
+      "frame": "tracker",
+      "volume_cm3": 0.14,
+      "mass_g_alu": 0.4
     },
     {
       "id": "E01",

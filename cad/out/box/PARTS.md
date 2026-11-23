@@ -4,8 +4,8 @@ Built by `cad/box_parts.py` from `cad/star_tracker.py`. Each folder has the part
 
 | ID | Part | Kind | Material | Mates | Mates OK | Min running clearance |
 |---|---|---|---|---|---|---|
-| [M01](M01_Housing/README.md) | Housing | machined | 6061-T6 | 9 | yes | 2.00 mm (B08r) |
-| [M02](M02_Lid/README.md) | Lid | machined | 6061-T6 | 2 | yes | 1.00 mm (M04b) |
+| [M01](M01_Housing/README.md) | Housing | machined | 6061-T6 | 10 | yes | 2.00 mm (B08r) |
+| [M02](M02_Lid/README.md) | Lid | machined | 6061-T6 | 3 | yes | 1.00 mm (M04b) |
 | [M03](M03_RA_shaft/README.md) | RA shaft | machined | 416 SS or 6061 | 11 | yes | 0.71 mm (B01) |
 | [M03b](M03b_Clutch_spacer_sleeve/README.md) | Clutch spacer sleeve | machined | 6061-T6 | 3 | yes | 0.50 mm (M06) |
 | [M04](M04_Output_plate/README.md) | Output plate | machined | 6061-T6 | 2 | yes | - |
@@ -37,6 +37,7 @@ Built by `cad/box_parts.py` from `cad/star_tracker.py`. Each folder has the part
 | [B19](B19_Shaft_collar_5_mm__stepped_face/README.md) | Shaft collar 5 mm, stepped face | bought | - | 2 | yes | 0.71 mm (M05) |
 | [B20](B20_Shim_washer_5x7x0_7/README.md) | Shim washer 5x7x0.7 | bought | - | 3 | yes | 2.00 mm (M05) |
 | [B21](B21_Internal_circlip_DIN_472_32/README.md) | Internal circlip DIN 472-32 | bought | - | 2 | yes | 4.10 mm (M03) |
+| [B60](B60_Lid_dowel_pins_3x10_m6__2/README.md) | Lid dowel pins 3x10 m6 (2) | bought | - | 2 | yes | 25.04 mm (B05) |
 | [E01](E01_Perfboard/README.md) | Perfboard | electronics | - | 4 | yes | 2.83 mm (B01) |
 | [E02](E02_ESP32_C3_SuperMini/README.md) | ESP32-C3 SuperMini | electronics | - | 1 | yes | - |
 | [E03](E03_TMC2209_module__under_board/README.md) | TMC2209 module (under board) | electronics | - | 1 | yes | - |

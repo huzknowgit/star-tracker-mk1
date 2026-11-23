@@ -92,11 +92,12 @@ DRIVE_PIN_R0 = 4.1                       # two radial pins stop short of the 8 m
 # --- worm carriage M05 ------------------------------------------------------
 PIVOT_X = 31.5                           # pivot at the motor end: the Oldham sees ~no offset
 PIVOT_TAP_Z0 = FLOOR - 6.0               # M3 shoulder screw tap, z 4..10
-PIVOT_HOLE_R = 2.05                      # carriage bore on the 4 mm shoulder
+PIVOT_HOLE_R = 2.0                       # carriage bore: 4 H7, reamed, close fit on the 4 mm shoulder
 CAR_X0, CAR_X1 = -37.0, 35.5
 CAR_Y0, CAR_Y1 = -29.0, -13.0
 CAR_BASE_Z1 = FLOOR + 6.0                # 16
 UPRIGHTS = ((-28.0, -22.0), (20.3, 26.3))
+UPRIGHT_Z1 = WORM_Z + 8.5                # 3 mm of metal over the 685 counterbores
 BRG_X = ((-28.0, -23.0), (21.3, 26.3))   # 685s, counterbored from outside against 1 mm shoulders
 BRG_SHOULDER_R = 4.25                    # 8.5 through: bears on the outer ring only
 WORM_X0 = RA_X - WORM_LEN / 2            # -15.5
@@ -106,6 +107,8 @@ SPRING_X, SPRING_Z = -32.0, 13.0         # mesh preload spring + set screw (free
 # --- motor + Oldham coupler M07 ---------------------------------------------
 PANCAKE_L = 25.0
 OLD_X0 = 27.0                            # hub 1 start
+OLD_SLOT_W = 3.0                         # hub slots, +0.02/0
+OLD_TONGUE_W = 2.97                      # disc tongues, 3.0 -0.02/-0.04: 0.02-0.06 total play
 
 # --- lid / electronics ------------------------------------------------------
 LID_SCREWS = ((-43.5, 38.5), (-43.5, -38.5), (43.5, 38.5), (44.5, 6.0), (15.0, -39.5))
@@ -117,6 +120,8 @@ BOARD = (19.5, 40.5, 0.5, 34.5)          # perfboard x0,x1,y0,y1
 BOARD_Z0 = 22.0
 BOARD_STANDOFFS = ((21.5, 2.5), (38.5, 2.5), (21.5, 32.5), (38.5, 32.5))
 USB_Y, USB_Z = 30.75, 25.2
+LID_DOWELS = ((-44.5, -12.0), (28.0, 39.5))   # 2 x 3 m6 dowels in the wall tops: locate the lid
+DOWEL_R, DOWEL_DEPTH, DOWEL_L = 1.5, 6.0, 10.0
 
 # --- wedge -------------------------------------------------------------------
 LAT_MIN, LAT_MAX = 20.0, 60.0
@@ -272,6 +277,8 @@ def m01_housing() -> Part:
     h -= cx(1.7, xw - WALL - 1, xw + 1, USB_Y - 2.8, USB_Z) + cx(1.7, xw - WALL - 1, xw + 1, USB_Y + 2.8, USB_Z)
     for (x, y) in LID_SCREWS:                                            # M3 lid screws
         h -= cz(1.25, HZ - 10, HZ + 1, x, y)
+    for (x, y) in LID_DOWELS:                                            # lid dowels, press
+        h -= cz(DOWEL_R, HZ - DOWEL_DEPTH, HZ + 1, x, y)
     h -= cz(7.94 / 2, -1, 9, 24, 9)                                      # 3/8"-16 tap drill
     h -= cz(5.1 / 2, -1, 9, 24, -22)                                     # 1/4"-20 tap drill
     for y in (30.0, -30.0):
@@ -288,7 +295,9 @@ def m02_lid() -> Part:
     l -= cz(14.0, LID_Z0 - 1, TOP_BRG_Z0 - TOP_FLOAT + 0.01, RA_X, RA_Y)
     for (x, y) in LID_SCREWS:
         l -= cz(1.7, LID_Z0 - 1, LID_Z1 + 1, x, y)
-        l -= cz(2.9, LID_Z1 - 3.2, LID_Z1 + 1, x, y)
+        l -= cz(3.0, LID_Z1 - 3.2, LID_Z1 + 1, x, y)
+    for (x, y) in LID_DOWELS:                                            # dowels, slip fit
+        l -= cz(DOWEL_R, LID_Z0 - 1, LID_Z1 + 1, x, y)
     for (x, y, r) in LID_CONTROLS:
         l -= cz(r, LID_Z0 - 1, LID_Z1 + 1, x, y)
     return l
@@ -336,7 +345,7 @@ def m04b_clutch_knob() -> Part:
 def m05_worm_carriage() -> Part:
     c = box(CAR_X0, CAR_X1, CAR_Y0, CAR_Y1, FLOOR, CAR_BASE_Z1)
     for (u0, u1) in UPRIGHTS:
-        c += box(u0, u1, -28.5, -13.5, CAR_BASE_Z1 - 0.01, WORM_Z + 6.5)
+        c += box(u0, u1, -28.5, -13.5, CAR_BASE_Z1 - 0.01, UPRIGHT_Z1)
     c -= cx(BRG_SHOULDER_R, -40, 30, WORM_Y, WORM_Z)     # 8.5 line bore
     c -= cx(B685[1] / 2, BRG_X[0][0] - 1, BRG_X[0][1], WORM_Y, WORM_Z)   # 685 counterbores
     c -= cx(B685[1] / 2, BRG_X[1][0], BRG_X[1][1] + 1, WORM_Y, WORM_Z)
@@ -353,14 +362,17 @@ def m07_oldham() -> tuple[Part, Part, Part]:
     y, z, r = WORM_Y, WORM_Z, 6.0
     x0 = OLD_X0
     hub1 = cx(r, x0, x0 + 5, y, z) - cx(2.5, x0 - 1, x0 + 6, y, z)
-    hub1 -= box(x0 + 3.8, x0 + 5.1, y - 7, y + 7, z - 1.5, z + 1.5)        # slot along Y
+    sw, tw = OLD_SLOT_W / 2, OLD_TONGUE_W / 2
+    hub1 -= box(x0 + 3.8, x0 + 5.1, y - 7, y + 7, z - sw, z + sw)          # slot along Y
+    hub1 -= cz(1.25, z, z + r + 1, x0 + 1.9, y)                             # M3 set screw, radial +Z
     a, b = x0 + 5.2, x0 + 6.8
     disc = cx(r, a, b, y, z)
-    disc += box(a - 1.0, a, y - 7, y + 7, z - 1.4, z + 1.4) & cx(r, a - 1.0, a, y, z)
-    disc += box(b, b + 1.0, y - 1.4, y + 1.4, z - 7, z + 7) & cx(r, b, b + 1.0, y, z)
+    disc += box(a - 1.0, a, y - 7, y + 7, z - tw, z + tw) & cx(r, a - 1.0, a, y, z)
+    disc += box(b, b + 1.0, y - tw, y + tw, z - 7, z + 7) & cx(r, b, b + 1.0, y, z)
     h0 = b + 0.2
     hub2 = cx(r, h0, h0 + 5, y, z) - cx(2.5, h0 - 1, h0 + 6, y, z)
-    hub2 -= box(h0 - 0.1, h0 + 1.2, y - 1.5, y + 1.5, z - 7, z + 7)        # slot along Z
+    hub2 -= box(h0 - 0.1, h0 + 1.2, y - sw, y + sw, z - 7, z + 7)          # slot along Z
+    hub2 -= cy(1.25, y, y + r + 1, h0 + 3.1, z)                             # M3 set screw, radial +Y
     return hub1, disc, hub2
 
 
@@ -458,9 +470,18 @@ def tracker_parts() -> list["P"]:
         P("B19", "Shaft collar 5 mm, stepped face", worm_collar(), STEEL, "bought"),
         P("B20", "Shim washer 5x7x0.7", tube_x(3.5, 2.5, BRG_X[1][1], OLD_X0), STEEL, "bought"),
         P("B21", "Internal circlip DIN 472-32", tube_z(CIRCLIP_R1, CIRCLIP_R0, BOSS_TOP, BOSS_TOP + CIRCLIP_T, x, y), STEEL, "bought"),
+        P("B60", "Lid dowel pins 3x10 m6 (2)", lid_dowels(), STEEL, "bought"),
     ]
     parts += electronics()
     return parts
+
+
+def lid_dowels() -> Part:
+    d = None
+    for (x, y) in LID_DOWELS:
+        p = cz(DOWEL_R, HZ - DOWEL_DEPTH, HZ - DOWEL_DEPTH + DOWEL_L, x, y)
+        d = p if d is None else d + p
+    return d
 
 
 def tube_x(ro, ri, x0, x1) -> Part:

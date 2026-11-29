@@ -33,22 +33,26 @@ from build123d import (Align, Box, Circle, Color, Compound, Cylinder, Face, Heli
                        Rot, Sphere, Vector, Wire, export_step, export_stl, extrude,
                        sweep)
 
+import worm_drive as wd  # noqa: E402  (worm, hobbed wheel, hob: cad/worm_drive.py)
+
 MIN3 = (Align.MIN, Align.MIN, Align.MIN)
 CCM = (Align.CENTER, Align.CENTER, Align.MIN)
 
 # =============================================================================
 # PARAMETERS
 # =============================================================================
-# --- worm set (bought): module 0.5, 100:1, single-start ---------------------
-MOD = 0.5
-Z_WHEEL = 100
-WHEEL_PD = MOD * Z_WHEEL                 # 50 pitch diameter
-WORM_PD = 10.0
-CENTER_DIST = (WHEEL_PD + WORM_PD) / 2   # 30
-FACE_W = 6.0                             # wheel face width
-WHEEL_BORE = 20.0                        # bore for the M06 bronze bushing
-WORM_LEN = 16.0
-WORM_BORE = 5.0
+# --- worm set (bought, matched pair): module 0.5, 100:1, single-start --------
+# Modelled in cad/worm_drive.py (DIN 3975 ZA worm, hobbed-envelope wheel). Measure the
+# bought set and update the parameters there.
+MOD = wd.M                               # 0.5 axial module
+Z_WHEEL = wd.Z2                          # 100
+WHEEL_PD = wd.D2                         # 50 reference diameter
+WORM_PD = wd.D1                          # 10
+CENTER_DIST = wd.A                       # 30
+FACE_W = wd.B2                           # wheel face width
+WHEEL_BORE = wd.WHEEL_BORE               # bore for the M06 bronze bushing
+WORM_LEN = wd.L1
+WORM_BORE = wd.WORM_BORE
 
 # --- bearings (d, D, B) -----------------------------------------------------
 B6002 = (15.0, 32.0, 9.0)
@@ -377,6 +381,11 @@ def m07_oldham() -> tuple[Part, Part, Part]:
 
 
 def worm_wheel() -> Part:
+    """Hobbed wheel from worm_drive.py, placed on the RA axis."""
+    return Pos(RA_X, RA_Y, WORM_Z) * wd.generate_wheel(verbose=False)
+
+
+def worm_wheel_placeholder() -> Part:
     m, N = MOD, Z_WHEEL
     rp, rt, rr = m * N / 2, m * N / 2 + m, m * N / 2 - 1.25 * m
     ta = math.tan(math.radians(20))
@@ -393,6 +402,11 @@ def worm_wheel() -> Part:
     w -= tube_z(rr - 2.0, WHEEL_BORE / 2 + 3.0, WHEEL_Z1 - 1.0, WHEEL_Z1 + 1, RA_X, RA_Y)  # web recess
     w -= tube_z(rr - 2.0, WHEEL_BORE / 2 + 3.0, WHEEL_Z0 - 1, WHEEL_Z0 + 1.0, RA_X, RA_Y)
     return w
+
+
+def worm_placed() -> Part:
+    """ZA worm from worm_drive.py on the worm axis, phase 0 (meshes with the wheel)."""
+    return Pos(RA_X, RA_Y, WORM_Z) * wd.to_worm_axis(wd.worm_local())
 
 
 def worm() -> Part:
@@ -448,7 +462,7 @@ def tracker_parts() -> list["P"]:
         P("M07c", "Oldham hub, motor side", hub2, ALU2, "machined", "6061-T6"),
         # bought
         P("B01", "Worm wheel m0.5 100T", worm_wheel(), BRONZE, "bought"),
-        P("B02", "Worm m0.5 single start", on_x(worm(), WORM_X0, WORM_Y, WORM_Z), STEEL, "bought"),
+        P("B02", "Worm m0.5 single start", worm_placed(), STEEL, "bought"),
         P("B03", "Worm shaft 5 mm", cx(2.5, *WORM_SHAFT, WORM_Y, WORM_Z), STEEL, "bought"),
         P("B04", "6002-2RS bearing (bottom)", Pos(x, y, BOT_SEAT_Z0) * bearing_z(*B6002), BEARING, "bought"),
         P("B05", "6002-2RS bearing (top)", Pos(x, y, TOP_BRG_Z0) * bearing_z(*B6002), BEARING, "bought"),
@@ -822,7 +836,7 @@ def to_compound(parts: list[P], label: str) -> Compound:
 # =============================================================================
 RIGID_GROUP = {"tracker": "seat", "seat": "seat", "base": "base", "azdrive": "azdrive",
                "az": "az", "altmotor": "altmotor", "nut": "nut"}
-EXPECTED = {frozenset(("B01", "B02"))}   # worm/wheel teeth are simplified -> they overlap
+EXPECTED = set()                         # the hobbed wheel and the worm mesh without overlap
 
 
 def bb_overlap(a, b, eps=0.01) -> bool:

@@ -1,0 +1,243 @@
+{
+ "fits_mm": {
+  "seat_32K7": 31.9945,
+  "seat_32H7": 32.0125,
+  "dowel_3H7": 3.005,
+  "journal_15k5": 15.005,
+  "journal_15g6": 14.9885,
+  "spigot_12h7": 11.991,
+  "cbore_12H7": 12.009,
+  "pin_3H7": 3.005,
+  "m14x1_major": 13.88,
+  "m15x1_major": 14.88,
+  "m15x1_minor": 14.03,
+  "cbore_11K6": 10.9965,
+  "pivot_4H7": 4.006,
+  "bush_od_p6": 20.0285,
+  "bush_id_15H7": 15.009,
+  "hub_5H7": 5.006,
+  "slot_3": 3.01
+ },
+ "parts": [
+  {
+   "id": "M01",
+   "name": "Housing",
+   "machine": "PCNC 440",
+   "material": "6061-T6",
+   "stock": "block 100 x 90 x 50",
+   "file": "M01_Housing.step",
+   "frame": "corner",
+   "solids": 1,
+   "valid": true,
+   "volume_mm3": 151614.9,
+   "bbox": [
+    0.0,
+    0.0,
+    0.0,
+    95.0,
+    85.0,
+    48.0
+   ]
+  },
+  {
+   "id": "M02",
+   "name": "Lid",
+   "machine": "PCNC 440",
+   "material": "6061-T6",
+   "stock": "plate 100 x 90 x 14",
+   "file": "M02_Lid.step",
+   "frame": "corner",
+   "solids": 1,
+   "valid": true,
+   "volume_mm3": 59124.6,
+   "bbox": [
+    0.0,
+    0.0,
+    0.0,
+    95.0,
+    85.0,
+    12.0
+   ]
+  },
+  {
+   "id": "M03",
+   "name": "RA shaft",
+   "machine": "8L lathe (+ 440 for the cross hole)",
+   "material": "6061-T6 (or 416/303 SS)",
+   "stock": "round bar \u00d822 (7/8\") x 100",
+   "file": "M03_RA_shaft.step",
+   "frame": "axis_z",
+   "solids": 1,
+   "valid": true,
+   "volume_mm3": 9244.5,
+   "bbox": [
+    -9.5,
+    -9.5,
+    0.0,
+    9.5,
+    9.5,
+    71.0
+   ]
+  },
+  {
+   "id": "M03b",
+   "name": "Clutch spacer sleeve",
+   "machine": "8L lathe",
+   "material": "6061-T6",
+   "stock": "round bar \u00d822 x 30 (or 20 OD tube)",
+   "file": "M03b_Clutch_spacer_sleeve.step",
+   "frame": "axis_z",
+   "solids": 1,
+   "valid": true,
+   "volume_mm3": 2455.0,
+   "bbox": [
+    -10.0,
+    -10.0,
+    0.0,
+    10.0,
+    10.0,
+    18.5
+   ]
+  },
+  {
+   "id": "M04",
+   "name": "Output plate",
+   "machine": "8L lathe (+ 440 for the cross hole)",
+   "material": "6061-T6",
+   "stock": "round bar \u00d855 x 20",
+   "file": "M04_Output_plate.step",
+   "frame": "axis_z",
+   "solids": 1,
+   "valid": true,
+   "volume_mm3": 22280.1,
+   "bbox": [
+    -25.0,
+    -25.0,
+    -0.0,
+    25.0,
+    25.0,
+    12.0
+   ]
+  },
+  {
+   "id": "M04b",
+   "name": "Clutch knob",
+   "machine": "8L lathe + 440 for the flutes",
+   "material": "6061-T6",
+   "stock": "round bar \u00d845 x 15",
+   "file": "M04b_Clutch_knob.step",
+   "frame": "axis_z",
+   "solids": 1,
+   "valid": true,
+   "volume_mm3": 7415.2,
+   "bbox": [
+    -19.929,
+    -20.0,
+    0.0,
+    19.929,
+    20.0,
+    7.0
+   ]
+  },
+  {
+   "id": "M05",
+   "name": "Worm carriage",
+   "machine": "PCNC 440",
+   "material": "6061-T6",
+   "stock": "block 75 x 20 x 30",
+   "file": "M05_Worm_carriage.step",
+   "frame": "corner",
+   "solids": 1,
+   "valid": true,
+   "volume_mm3": 9612.6,
+   "bbox": [
+    0.0,
+    0.0,
+    0.0,
+    72.5,
+    16.0,
+    27.5
+   ]
+  },
+  {
+   "id": "M06",
+   "name": "Clutch bushing",
+   "machine": "8L lathe",
+   "material": "SAE 841 bronze",
+   "stock": "bronze bar \u00d825 or 20 x 15 sleeve stock",
+   "file": "M06_Clutch_bushing.step",
+   "frame": "axis_z",
+   "solids": 1,
+   "valid": true,
+   "volume_mm3": 828.8,
+   "bbox": [
+    -10.014,
+    -10.014,
+    0.0,
+    10.014,
+    10.014,
+    6.0
+   ]
+  },
+  {
+   "id": "M07a",
+   "name": "Oldham hub, worm side",
+   "machine": "8L lathe + 440 for slot and set screw",
+   "material": "6061-T6",
+   "stock": "round bar \u00d81/2\" (12.7)",
+   "file": "M07a_Oldham_hub_worm_side.step",
+   "frame": "axis_x",
+   "solids": 1,
+   "valid": true,
+   "volume_mm3": 423.7,
+   "bbox": [
+    -6.0,
+    -6.0,
+    0.0,
+    6.0,
+    6.0,
+    5.0
+   ]
+  },
+  {
+   "id": "M07b",
+   "name": "Oldham disc",
+   "machine": "8L lathe + 440 for the tongues",
+   "material": "Delrin (acetal)",
+   "stock": "Delrin rod \u00d81/2\" (12.7)",
+   "file": "M07b_Oldham_disc.step",
+   "frame": "axis_x",
+   "solids": 1,
+   "valid": true,
+   "volume_mm3": 251.5,
+   "bbox": [
+    -6.0,
+    -6.0,
+    0.0,
+    6.0,
+    6.0,
+    3.6
+   ]
+  },
+  {
+   "id": "M07c",
+   "name": "Oldham hub, motor side",
+   "machine": "8L lathe + 440 for slot and set screw",
+   "material": "6061-T6",
+   "stock": "round bar \u00d81/2\" (12.7)",
+   "file": "M07c_Oldham_hub_motor_side.step",
+   "frame": "axis_x",
+   "solids": 1,
+   "valid": true,
+   "volume_mm3": 423.7,
+   "bbox": [
+    -6.0,
+    -6.0,
+    0.0,
+    6.0,
+    6.0,
+    5.0
+   ]
+  }
+ ]
+}

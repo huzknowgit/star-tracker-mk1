@@ -71,9 +71,26 @@ def test_carriage_swings_in_and_out_of_mesh(P):
     assert oldham < 1.0, f"Oldham must take {oldham:.2f} mm offset"
 
 
-def test_mesh_overlap_is_only_placeholder_teeth(P):
-    v = bc.mesh_overlap()
-    assert 0 < v < 20, v    # >0: the worm really is in mesh; small: axes are right
+def test_worm_and_wheel_mesh_as_assembled(P):
+    assert bc.mesh_overlap() < 1e-3          # the hobbed wheel and the worm don't overlap
+
+
+def test_worm_drives_wheel_without_interference(P):
+    # worm turned phi, wheel -phi/100: zero overlap everywhere, and the flanks
+    # stay within the designed backlash (a loose or mis-phased mesh would show a big gap)
+    for s in bc.mesh_run():
+        assert s["overlap_mm3"] < 1e-3, s
+        assert 0.0 <= s["gap_mm"] < 0.05, s
+
+
+def test_worm_drive_proportions():
+    import worm_drive as wd
+    g = wd.gear_data()
+    assert wd.L1 >= g["min_worm_length_DIN_mm"]
+    assert wd.L1 >= g["contact_length_along_worm_mm"]
+    assert wd.L_HOB >= g["contact_length_along_worm_mm"] + 2 * wd.PZ   # hob covers the whole zone
+    assert wd.B2 >= 2 * wd.M * math.sqrt(wd.Q + 1)                      # DIN min face width
+    assert wd.B2 <= 0.9 * wd.DA1                                        # and not past the worm
 
 
 # ---------------------------------------------------------------- retention

@@ -88,7 +88,8 @@ MATES = [
     ("E03", "E01", "contact"), ("E04", "E01", "contact"),
 ]
 MATE_SET = {frozenset((a, b)) for a, b, _ in MATES}
-# worm/wheel: both are simplified placeholder tooth forms for the bought set
+# worm/wheel: they run with designed backlash, so their gap is below RUN_CLEAR by
+# design; the mesh itself is checked by mesh_run() with both turning together.
 MESH = frozenset(("B01", "B02"))
 
 RUN_CLEAR = 0.20     # min running clearance between parts that move relative to each other
@@ -213,8 +214,6 @@ def check_static_interference():
     P = parts()
     hits = []
     for a, b in combinations(sorted(P), 2):
-        if frozenset((a, b)) == MESH:
-            continue
         if not bb_near(P[a].shape, P[b].shape, -0.01):
             continue
         v = overlap(P[a].shape, P[b].shape)
@@ -226,6 +225,13 @@ def check_static_interference():
 def mesh_overlap():
     P = parts()
     return overlap(P["B01"].shape, P["B02"].shape)
+
+
+def mesh_run(phis=(0, 40, 85, 130, 175, 220, 265, 310, 355)):
+    """Turn the worm phi and the wheel -phi/100 together (the real drive) and
+    measure overlap and flank gap at each step, on the real hobbed geometry."""
+    import worm_drive as wd
+    return wd.mesh_states(wd.generate_wheel(verbose=False), wd.worm_local(), phis)
 
 
 def sweep_ra(angles):

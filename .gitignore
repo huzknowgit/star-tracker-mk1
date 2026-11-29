@@ -14,3 +14,4 @@ web/model.bin
 Thumbs.db
 .DS_Store
 .pytest_cache/
+cad/out/cache/
